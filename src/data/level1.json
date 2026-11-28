@@ -965,14 +965,14 @@
           "stem": "hard",
           "forms": {
             "feminine": null,
-            "masculine": {
-              "adjective": "голубой",
-              "noun": "глаз",
-              "ru": "голубой глаз",
-              "en": "light blue eye"
-            },
+            "masculine": null,
             "neuter": null,
-            "plural": null
+            "plural": {
+              "adjective": "голубые",
+              "noun": "глаза",
+              "ru": "голубые глаза",
+              "en": "light blue eyes"
+            }
           }
         },
         {
@@ -981,14 +981,14 @@
           "stem": "hard",
           "forms": {
             "feminine": null,
-            "masculine": {
-              "adjective": "зелёный",
-              "noun": "глаз",
-              "ru": "зелёный глаз",
-              "en": "green eye"
-            },
+            "masculine": null,
             "neuter": null,
-            "plural": null
+            "plural": {
+              "adjective": "зелёные",
+              "noun": "глаза",
+              "ru": "зелёные глаза",
+              "en": "green eyes"
+            }
           }
         },
         {
@@ -997,14 +997,14 @@
           "stem": "hard",
           "forms": {
             "feminine": null,
-            "masculine": {
-              "adjective": "серый",
-              "noun": "глаз",
-              "ru": "серый глаз",
-              "en": "gray eye"
-            },
+            "masculine": null,
             "neuter": null,
-            "plural": null
+            "plural": {
+              "adjective": "серые",
+              "noun": "глаза",
+              "ru": "серые глаза",
+              "en": "gray eyes"
+            }
           }
         },
         {
@@ -3374,52 +3374,52 @@
       "correct": "бывший"
     },
     {
-      "id": "appearance_new-голубой-masculine",
+      "id": "appearance_new-голубой-plural",
       "setId": "appearance_new",
       "setTitle": "Beginner's Russian: Appearance",
       "lemma": "голубой",
       "lemmaEnglish": "light blue",
-      "gender": "masculine",
-      "adjective": "голубой",
-      "noun": "глаз",
-      "phraseRu": "голубой глаз",
-      "phraseEn": "light blue eye",
+      "gender": "plural",
+      "adjective": "голубые",
+      "noun": "глаза",
+      "phraseRu": "голубые глаза",
+      "phraseEn": "light blue eyes",
       "options": [
-        "голубой"
+        "голубые"
       ],
-      "correct": "голубой"
+      "correct": "голубые"
     },
     {
-      "id": "appearance_new-зелёный-masculine",
+      "id": "appearance_new-зелёный-plural",
       "setId": "appearance_new",
       "setTitle": "Beginner's Russian: Appearance",
       "lemma": "зелёный",
       "lemmaEnglish": "green",
-      "gender": "masculine",
-      "adjective": "зелёный",
-      "noun": "глаз",
-      "phraseRu": "зелёный глаз",
-      "phraseEn": "green eye",
+      "gender": "plural",
+      "adjective": "зелёные",
+      "noun": "глаза",
+      "phraseRu": "зелёные глаза",
+      "phraseEn": "green eyes",
       "options": [
-        "зелёный"
+        "зелёные"
       ],
-      "correct": "зелёный"
+      "correct": "зелёные"
     },
     {
-      "id": "appearance_new-серый-masculine",
+      "id": "appearance_new-серый-plural",
       "setId": "appearance_new",
       "setTitle": "Beginner's Russian: Appearance",
       "lemma": "серый",
       "lemmaEnglish": "gray",
-      "gender": "masculine",
-      "adjective": "серый",
-      "noun": "глаз",
-      "phraseRu": "серый глаз",
-      "phraseEn": "gray eye",
+      "gender": "plural",
+      "adjective": "серые",
+      "noun": "глаза",
+      "phraseRu": "серые глаза",
+      "phraseEn": "gray eyes",
       "options": [
-        "серый"
+        "серые"
       ],
-      "correct": "серый"
+      "correct": "серые"
     },
     {
       "id": "appearance_new-длинный-plural",

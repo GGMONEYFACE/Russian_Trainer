@@ -41,7 +41,13 @@ export async function register(_state: FormState, formData: FormData): Promise<F
     return { error: "Password must be 8 to 72 characters.", message: "" };
   }
 
-  const supabase = await createClient();
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch {
+    return { error: "Account service is not configured. Try again later.", message: "" };
+  }
+
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
@@ -52,8 +58,12 @@ export async function register(_state: FormState, formData: FormData): Promise<F
     if (message.includes("already") || data.user?.identities?.length === 0) {
       return { error: "An account with that email already exists.", message: "" };
     }
+    if (message.includes("rate") || message.includes("limit")) {
+      return { error: "Too many signup attempts. Wait a minute and try again.", message: "" };
+    }
     return { error: "Could not create the account.", message: "" };
   }
+
   if (!data.session) {
     const signedIn = await supabase.auth.signInWithPassword({ email, password });
     if (signedIn.error) {
