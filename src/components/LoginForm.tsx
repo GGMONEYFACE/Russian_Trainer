@@ -69,6 +69,8 @@ export function LoginForm({ nextPath, notice = "" }: { nextPath: string; notice?
         <Link href={nextPath === "/profile" ? "/register" : `/register?next=${encodeURIComponent(nextPath)}`}>
           Create an account
         </Link>
+        {" · "}
+        <Link href="/forgot-password">Forgot password</Link>
       </p>
     </div>
   );

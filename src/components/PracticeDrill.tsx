@@ -14,19 +14,23 @@ import { explainAgreement, explainNoun } from "@/lib/explain";
 import {
   adjectiveEnding,
   adjectiveStem,
+  buildChoiceOptions,
   buildPracticeQueue,
   filterPractice,
+  mistakenAdjective,
   normalizeEnding,
   shuffle,
 } from "@/lib/practice";
+import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
 import {
   loadProgress,
   recordAnswer,
+  recordDrill,
   type ProgressState,
 } from "@/lib/progress";
 import { judgeAnswer } from "@/lib/russian";
 
-type Mode = "agree" | "ending" | "gender";
+type Mode = "agree" | "ending" | "gender" | "mistake";
 
 type RoundResult = {
   item: PracticeItem;
@@ -102,7 +106,14 @@ export function PracticeDrill({
 
   useEffect(() => {
     setProgress(loadProgress());
-  }, []);
+    if (!signedIn) return;
+    const pending = loadMisses();
+    if (pending.length === 0) return;
+    clearMisses();
+    for (const miss of pending) {
+      void recordAttempt({ ...miss, correct: false });
+    }
+  }, [signedIn]);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -141,14 +152,16 @@ export function PracticeDrill({
   }, [selected]);
 
   useEffect(() => {
-    if (current && mode === "ending" && !selected) {
-      answerInputRef.current?.focus();
+    if (current && (mode === "ending" || mode === "mistake") && !selected) {
+      const field = answerInputRef.current;
+      field?.focus({ preventScroll: true });
+      field?.closest(".drill")?.querySelector(".drill__controls")?.scrollIntoView({ block: "start" });
     }
   }, [current, mode, selected]);
 
   const choices = useMemo(() => {
     if (!current) return [];
-    if (mode === "agree") return shuffle(current.options);
+    if (mode === "agree") return shuffle(buildChoiceOptions(current));
     if (mode === "ending") return [];
     return shuffle(["masculine", "feminine", "neuter", "plural"] as Gender[]);
   }, [current, mode]);
@@ -158,17 +171,29 @@ export function PracticeDrill({
     const expected =
       mode === "gender"
         ? current.gender
-        : mode === "ending"
-          ? adjectiveEnding(current.adjective)
-          : current.correct;
+        : mode === "agree"
+          ? current.correct
+          : adjectiveEnding(current.adjective);
     const judged = judgeAnswer(value, expected, settings);
     const correct = judged.correct;
     const detailBase =
       mode === "gender"
         ? "Identify the noun gender"
-        : mode === "ending"
-          ? "Adjective ending"
-          : "Choose the adjective";
+        : mode === "mistake"
+          ? "Find the mistake"
+          : mode === "ending"
+            ? "Adjective ending"
+            : "Choose the adjective";
+    if (!signedIn && !correct) {
+      rememberMiss({
+        questionKey: `level1:${current.id}:${mode}`,
+        practiceId: `level1:${current.setId}`,
+        prompt: `${current.phraseRu} — ${current.phraseEn}`,
+        detail: detailBase,
+        expected,
+        given: value,
+      });
+    }
     if (signedIn) {
       try {
         await recordAttempt({
@@ -195,6 +220,7 @@ export function PracticeDrill({
     setProgress((prev) =>
       recordAnswer(prev ?? loadProgress(), current.id, correct),
     );
+    recordDrill("gender", correct);
   }
 
   function onEndingSubmit(event: FormEvent<HTMLFormElement>) {
@@ -379,6 +405,7 @@ export function PracticeDrill({
           >
             <option value="ending">Fill in adjective ending</option>
             <option value="gender">Identify noun gender</option>
+            <option value="mistake">Find the mistake</option>
           </select>
         </label>
       </div>
@@ -398,7 +425,7 @@ export function PracticeDrill({
         )}
         {!signedIn && (
           <span>
-            <Link href="/login?next=/practice">Sign in</Link> to keep missed questions on your profile.
+            <Link href="/login?next=/practice/gender">Sign in</Link> to keep missed questions on your profile.
           </span>
         )}
       </div>
@@ -418,16 +445,26 @@ export function PracticeDrill({
             </p>
             {settings.showGloss ? <p className="prompt__en">{current.phraseEn}</p> : null}
           </>
-        ) : mode === "ending" ? (
+        ) : mode === "ending" || mode === "mistake" ? (
           <>
             <h2 className="prompt__main">
-              {adjectiveStem(current.adjective)}
-              <span className="prompt__ending">__</span> {current.noun}
+              {mode === "mistake" ? (
+                <>
+                  <s>{mistakenAdjective(current)}</s> {current.noun}
+                </>
+              ) : (
+                <>
+                  {adjectiveStem(current.adjective)}
+                  <span className="prompt__ending">__</span> {current.noun}
+                </>
+              )}
             </h2>
             <p className="prompt__sub">
-              {settings.quickMode
-                ? "Tap an ending."
-                : "Type the adjective ending (for example: ой)."}
+              {mode === "mistake"
+                ? "This phrase is wrong. Type the correct adjective ending."
+                : settings.quickMode
+                  ? "Tap an ending."
+                  : "Type the adjective ending."}
             </p>
             {settings.showGloss ? <p className="prompt__en">{current.phraseEn}</p> : null}
           </>
@@ -457,7 +494,7 @@ export function PracticeDrill({
         </details>
       ) : null}
 
-      {mode === "ending" && settings.quickMode ? (
+      {(mode === "ending" || mode === "mistake") && settings.quickMode ? (
         <div className="ending-tiles" role="group" aria-label="Adjective endings">
           {adjectiveEndingTiles.map((ending) => (
             <button
@@ -471,14 +508,14 @@ export function PracticeDrill({
             </button>
           ))}
         </div>
-      ) : mode === "ending" ? (
+      ) : mode === "ending" || mode === "mistake" ? (
         <form className="ending-answer" onSubmit={onEndingSubmit}>
           <RussianField
             id="ending-input"
             label="Adjective ending"
             value={endingAnswer}
             onChange={setEndingAnswer}
-            placeholder="ой"
+            placeholder="ending"
             disabled={Boolean(selected)}
             transliterate={settings.transliterate}
             inputRef={answerInputRef}

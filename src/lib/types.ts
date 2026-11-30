@@ -27,6 +27,8 @@ export type AdjectiveGroup = {
   english: string;
   stem: "hard" | "soft";
   forms: Record<Gender, NominativeForm>;
+  /** Extra phrases for the same lemma, shown in the same Resources row. */
+  also?: Partial<Record<Gender, NonNullable<NominativeForm>[]>>;
 };
 
 export type VocabSet = {
@@ -42,6 +44,8 @@ export type Level1Data = {
   subtitle: string;
   /** Shown under the hard/soft charts. Spelling-rule adjectives are not true soft stems. */
   spellingNote?: string;
+  /** Unstressed о → е after ж/ш/ч/щ/ц, shown on the neuter chart. */
+  hushNeuter?: { unstressed: string; stressed: string };
   endings: Record<"hard" | "soft", Record<Gender, string>>;
   genderLabels: Record<
     Gender,

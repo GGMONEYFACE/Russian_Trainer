@@ -7,7 +7,8 @@ import { getCurrentUser } from "@/lib/session";
 import { missedQuestions, studentAssignments } from "@/lib/store";
 
 export const metadata = {
-  title: "Profile · Russian Trainer",
+  title: "Profile",
+  description: "Saved misses, assignments, and account settings.",
 };
 
 function formatWhen(iso: string) {

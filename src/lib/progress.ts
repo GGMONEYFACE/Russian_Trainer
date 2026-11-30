@@ -31,6 +31,30 @@ export function saveProgress(state: ProgressState) {
   localStorage.setItem(KEY, JSON.stringify(state));
 }
 
+const DRILL_KEY = "russian-trainer-drill-stats-v1";
+
+export type DrillStats = Record<string, { answered: number; correct: number }>;
+
+export function loadDrillStats(): DrillStats {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(DRILL_KEY);
+    return raw ? (JSON.parse(raw) as DrillStats) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function recordDrill(drill: string, wasCorrect: boolean) {
+  const stats = loadDrillStats();
+  const current = stats[drill] ?? { answered: 0, correct: 0 };
+  stats[drill] = {
+    answered: current.answered + 1,
+    correct: current.correct + (wasCorrect ? 1 : 0),
+  };
+  localStorage.setItem(DRILL_KEY, JSON.stringify(stats));
+}
+
 export function recordAnswer(
   state: ProgressState,
   itemId: string,

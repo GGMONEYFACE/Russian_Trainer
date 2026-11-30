@@ -5,6 +5,11 @@ import { getCurrentUser } from "@/lib/session";
 import { studentAssignments } from "@/lib/store";
 import type { CaseKey } from "@/data/caseEndings";
 
+export const metadata = {
+  title: "Case endings",
+  description: "Fill in Russian adjective and noun endings for all six cases, including the plural.",
+};
+
 function CaseFallback() {
   return (
     <div className="shell">

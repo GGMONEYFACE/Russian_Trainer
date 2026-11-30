@@ -8,7 +8,8 @@ import { getCurrentUser } from "@/lib/session";
 import { classroomForInstructor } from "@/lib/store";
 
 export const metadata = {
-  title: "Classroom · Russian Trainer",
+  title: "Classroom",
+  description: "Classroom members and assigned drills.",
 };
 
 function formatWhen(iso: string) {

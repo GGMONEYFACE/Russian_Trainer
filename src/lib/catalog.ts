@@ -47,12 +47,12 @@ export function practicePath(practiceId: string, assignmentId?: string) {
 
   if (practiceId === "level1") {
     const query = params.toString();
-    return query ? `/practice?${query}` : "/practice";
+    return query ? `/practice/gender?${query}` : "/practice/gender";
   }
 
   if (practiceId.startsWith("level1:")) {
     params.set("set", practiceId.slice("level1:".length));
-    return `/practice?${params.toString()}`;
+    return `/practice/gender?${params.toString()}`;
   }
 
   if (practiceId === "case-endings") {

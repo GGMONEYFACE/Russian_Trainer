@@ -5,6 +5,11 @@ import { genitivePracticeItems } from "@/data/genitiveQuantities";
 import { getCurrentUser } from "@/lib/session";
 import { studentAssignments } from "@/lib/store";
 
+export const metadata = {
+  title: "Genitive quantities",
+  description: "Decline adjective–noun phrases after 1, 2–4, 5+, много, and нет.",
+};
+
 function GenitiveFallback() {
   return (
     <div className="shell">

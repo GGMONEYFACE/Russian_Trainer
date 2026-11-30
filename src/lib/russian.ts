@@ -129,3 +129,13 @@ export function judgeAnswer(given: string, expected: string, settings: DrillSett
   }
   return { correct: false, warning: "" };
 }
+
+export function judgeAny(given: string, expected: string[], settings: DrillSettings): AnswerJudgement {
+  let fallback: AnswerJudgement = { correct: false, warning: "" };
+  for (const answer of expected) {
+    const judged = judgeAnswer(given, answer, settings);
+    if (judged.correct) return judged;
+    fallback = judged;
+  }
+  return fallback;
+}

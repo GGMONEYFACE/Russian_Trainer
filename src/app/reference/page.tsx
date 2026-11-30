@@ -3,12 +3,27 @@ import level1 from "@/data/level1.json";
 import { cases, caseOrder, genders } from "@/data/caseEndings";
 import {
   genitiveEndingCharts,
+  genitivePluralColumns,
+  genitivePluralNotes,
   quantityRules,
 } from "@/data/genitiveQuantities";
-import type { Gender, Level1Data } from "@/lib/types";
+import type { Gender, Level1Data, NominativeForm } from "@/lib/types";
 
 const data = level1 as Level1Data;
-const cols: Gender[] = ["feminine", "masculine", "neuter", "plural"];
+
+export const metadata = {
+  title: "Resources",
+  description: "Adjective phrase tables, six-case endings, and genitive quantity charts.",
+};
+const cols: Gender[] = ["masculine", "feminine", "neuter", "plural"];
+
+function phrasesFor(
+  group: Level1Data["sets"][number]["nominative"][number],
+  gender: Gender,
+): NonNullable<NominativeForm>[] {
+  const primary = group.forms[gender];
+  return [...(primary ? [primary] : []), ...(group.also?.[gender] ?? [])];
+}
 
 export default function ReferencePage() {
   return (
@@ -16,8 +31,9 @@ export default function ReferencePage() {
       <header className="page-hero">
         <h1>Resources · Charts &amp; endings</h1>
         <p>
-          Phrase tables from your Level 1 materials, plus how quantity words pick
-          nominative vs genitive. Use these while drilling, or skim before a quiz.
+          Phrase tables from Beginner&apos;s Russian (Kudyma, Miller, Kagan), plus
+          how quantity words pick nominative or genitive. Use these while drilling,
+          or skim before a quiz.
         </p>
       </header>
 
@@ -42,14 +58,16 @@ export default function ReferencePage() {
                       <div className="muted">{group.english}</div>
                     </td>
                     {cols.map((g) => {
-                      const form = group.forms[g];
+                      const phrases = phrasesFor(group, g);
                       return (
                         <td key={g}>
-                          {form ? (
-                            <>
-                              <div>{form.ru}</div>
-                              <div className="muted">{form.en}</div>
-                            </>
+                          {phrases.length > 0 ? (
+                            phrases.map((form) => (
+                              <div key={form.ru}>
+                                <div>{form.ru}</div>
+                                <div className="muted">{form.en}</div>
+                              </div>
+                            ))
                           ) : (
                             <span className="muted">—</span>
                           )}
@@ -180,57 +198,37 @@ export default function ReferencePage() {
           <article className="case-reference-card case-reference-card--wide">
             <h3>Noun endings</h3>
             <p className="muted">
-              Genitive plural has several patterns; learn common classroom nouns with
-              the phrase charts.
+              Columns are nominative classes. Cells are genitive plural endings. ∅ is a zero ending. — means that class does not occur.
             </p>
-            <div className="noun-endings-table-wrap">
+            <div className="table-scroll">
               <table className="adj-table noun-endings-table">
                 <thead>
                   <tr>
                     <th scope="col"> </th>
                     <th scope="col">Genitive singular</th>
-                    <th scope="col">consonants</th>
-                    <th scope="col">-й</th>
-                    <th scope="col">-ь / -е</th>
-                    <th scope="col">ж / ш / ч / щ / ц</th>
-                    <th scope="col">-а / -о</th>
-                    <th scope="col">-я</th>
+                    {genitivePluralColumns.map((column) => (
+                      <th key={column.key} scope="col">{column.label}</th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <th scope="row">masculine</th>
-                    <td>{genitiveEndingCharts.nouns.singular.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.consonants.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.й.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.ь.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.ж.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.а.masculine}</td>
-                    <td>{genitiveEndingCharts.nouns.я.masculine}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">feminine</th>
-                    <td>{genitiveEndingCharts.nouns.singular.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.consonants.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.й.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.ь.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.ж.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.а.feminine}</td>
-                    <td>{genitiveEndingCharts.nouns.я.feminine}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">neuter</th>
-                    <td>{genitiveEndingCharts.nouns.singular.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.consonants.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.й.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.ь.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.ж.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.а.neuter}</td>
-                    <td>{genitiveEndingCharts.nouns.я.neuter}</td>
-                  </tr>
+                  {(["masculine", "feminine", "neuter"] as const).map((gender) => (
+                    <tr key={gender}>
+                      <th scope="row">{gender}</th>
+                      <td>{genitiveEndingCharts.nouns.singular[gender]}</td>
+                      {genitivePluralColumns.map((column) => (
+                        <td key={column.key}>{genitiveEndingCharts.nouns.plural[gender][column.key]}</td>
+                      ))}
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
+            <ul className="rule-list">
+              {genitivePluralNotes.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
           </article>
         </div>
 

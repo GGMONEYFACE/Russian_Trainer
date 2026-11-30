@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/form-state";
 import { safeNext } from "@/lib/paths";
@@ -27,6 +28,23 @@ export async function login(_state: FormState, formData: FormData): Promise<Form
     return { error: "Invalid email or password.", message: "" };
   }
   redirect(nextPath);
+}
+
+export async function requestPasswordReset(_state: FormState, formData: FormData): Promise<FormState> {
+  const email = cleanEmail(String(formData.get("email") ?? ""));
+  if (!emailLooksValid(email)) return { error: "Enter a valid email.", message: "" };
+  let supabase;
+  try {
+    supabase = await createClient();
+  } catch {
+    return { error: "Account service is not configured. Try again later.", message: "" };
+  }
+  const origin = (await headers()).get("origin") ?? "https://russian-trainer-nine.vercel.app";
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/login`,
+  });
+  if (error) return { error: "Could not send the reset email.", message: "" };
+  return { error: "", message: "If that email has an account, a reset link is on its way." };
 }
 
 export async function register(_state: FormState, formData: FormData): Promise<FormState> {

@@ -5,7 +5,8 @@ import { safeNext } from "@/lib/paths";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata = {
-  title: "Sign in · Russian Trainer",
+  title: "Sign in",
+  description: "Sign in to save missed Russian Trainer items and practice progress.",
 };
 
 async function LoginGate({ nextPath, notice }: { nextPath: string; notice: string }) {
@@ -32,7 +33,8 @@ export default function LoginPage({
 }) {
   return (
     <div className="auth-page">
-      <h2>Sign in</h2>
+      <h1>Sign in</h1>
+      <p>An account saves missed items and practice progress on your profile.</p>
       <p>Sign in with the email and password for your account.</p>
       <Suspense fallback={<p>Loading…</p>}>
         <LoginContent searchParams={searchParams} />

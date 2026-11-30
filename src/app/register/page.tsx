@@ -6,7 +6,8 @@ import { safeNext } from "@/lib/paths";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata = {
-  title: "Create an account · Russian Trainer",
+  title: "Create an account",
+  description: "Create a Russian Trainer account to save missed items and practice progress.",
 };
 
 async function RegisterGate({ nextPath }: { nextPath: string }) {
@@ -31,7 +32,7 @@ export default function RegisterPage({
 }) {
   return (
     <div className="auth-page">
-      <h2>Create an account</h2>
+      <h1>Create an account</h1>
       <p>
         {emailVerificationEnabled()
           ? "We'll email you a link to confirm the account."

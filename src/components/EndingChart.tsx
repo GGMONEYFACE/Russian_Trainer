@@ -1,6 +1,6 @@
 import type { Level1Data } from "@/lib/types";
 
-type EndingChartData = Pick<Level1Data, "endings" | "genderLabels" | "spellingNote">;
+type EndingChartData = Pick<Level1Data, "endings" | "genderLabels" | "spellingNote" | "hushNeuter">;
 
 const order = ["masculine", "feminine", "neuter", "plural"] as const;
 
@@ -24,6 +24,9 @@ export function EndingChart({ data }: { data: EndingChartData }) {
                 </span>
                 <span className="ending-chart__value">
                   {data.endings[stem][gender]}
+                  {stem === "hard" && gender === "neuter" && data.hushNeuter
+                    ? ` · unstressed ${data.hushNeuter.unstressed}`
+                    : ""}
                 </span>
                 <span className="ending-chart__ru">
                   {data.genderLabels[gender].ru}

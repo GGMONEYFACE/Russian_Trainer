@@ -5,6 +5,11 @@ import type { Level1Data } from "@/lib/types";
 
 const data = level1 as Level1Data;
 
+export const metadata = {
+  title: "How agreement works",
+  description: "Nominative adjective endings and the spelling rules that change ы to и and unstressed о to е.",
+};
+
 export default function LearnPage() {
   return (
     <div className="shell">
@@ -25,25 +30,28 @@ export default function LearnPage() {
         <h2 className="section__title">Remember these moves</h2>
         <ul className="rule-list">
           <li>
-            <strong>Masculine</strong> nouns often take <em>-ый / -ой / -ий</em>{" "}
-            — красный кошелёк, синий карандаш.
+            Adjectives agreeing with a <strong>masculine</strong> noun take{" "}
+            <em>-ый / -ой / -ий</em> — красный кошелёк, синий карандаш.
           </li>
           <li>
-            <strong>Feminine</strong> nouns take <em>-ая / -яя</em> — красная
-            тетрадь, синяя ручка.
+            Adjectives agreeing with a <strong>feminine</strong> noun take{" "}
+            <em>-ая / -яя</em> — красная тетрадь, синяя ручка.
           </li>
           <li>
-            <strong>Neuter</strong> nouns take <em>-ое / -ее</em> — белое окно,
-            синее небо.
+            Adjectives agreeing with a <strong>neuter</strong> noun take{" "}
+            <em>-ое / -ее</em> — белое окно, синее небо. After ж, ш, ч, щ, or ц,
+            an unstressed о is written е: хорошее, хорошего. A stressed о stays:
+            большое, большого.
           </li>
           <li>
-            <strong>Plural</strong> takes <em>-ые / -ие</em> no matter the
-            original gender — новые наушники, русские романы. After г, к, х,
-            ж, ш, ч, щ write <em>и</em>, not <em>ы</em> (хорошие, not хорошые).
+            Adjectives in the <strong>plural</strong> take <em>-ые / -ие</em> no
+            matter the noun&apos;s gender — новые наушники, русские романы. After
+            г, к, х, ж, ш, ч, or щ write <em>и</em>, not <em>ы</em> (хорошие, not
+            хорошые).
           </li>
         </ul>
         <div className="cta-row" style={{ marginTop: "1.75rem" }}>
-          <Link href="/practice" className="btn btn--primary">
+          <Link href="/practice/gender" className="btn btn--primary">
             Practice these endings
           </Link>
           <Link href="/reference" className="btn btn--ghost-dark">

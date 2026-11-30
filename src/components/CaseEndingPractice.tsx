@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { recordCaseRound } from "@/app/actions/progress";
+import { useEffect, useState } from "react";
+import { recordAttempt, recordCaseRound } from "@/app/actions/progress";
+import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
+import { recordDrill } from "@/lib/progress";
 import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
 import type { DrillSettings } from "@/lib/drillSettings";
 import { explainCaseMiss } from "@/lib/explain";
@@ -46,6 +48,19 @@ const endingChoices = [
   "ью",
   "ь",
 ];
+
+function insertIntoFocusedInput(letter: string) {
+  const input = document.activeElement;
+  if (!(input instanceof HTMLInputElement)) return;
+  const start = input.selectionStart ?? input.value.length;
+  const end = input.selectionEnd ?? start;
+  const next = input.value.slice(0, start) + letter + input.value.slice(end);
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+  setter?.call(input, next);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  const cursor = start + letter.length;
+  input.setSelectionRange(cursor, cursor);
+}
 
 function normalizeAnswer(value: string) {
   return value.trim().toLowerCase().replace(/^-/, "");
@@ -101,6 +116,14 @@ export function CaseEndingPractice({
   const [multipleChoice, setMultipleChoice] = useState(false);
   const [note, setNote] = useState("");
 
+  useEffect(() => {
+    if (!signedIn) return;
+    const pending = loadMisses();
+    if (pending.length === 0) return;
+    clearMisses();
+    for (const miss of pending) void recordAttempt({ ...miss, correct: false });
+  }, [signedIn]);
+
   const answerKey = (caseKey: CaseKey, gender: Gender, field: EndingField) =>
     `${caseKey}-${gender}-${field}`;
 
@@ -134,7 +157,6 @@ export function CaseEndingPractice({
 
   async function checkAnswers(caseKey: CaseKey) {
     setChecked((current) => ({ ...current, [caseKey]: true }));
-    if (!signedIn) return;
     const definition = cases[caseKey];
     const cells = genders.flatMap((gender) =>
       (["adjective", "noun"] as EndingField[]).map((field) => {
@@ -151,6 +173,16 @@ export function CaseEndingPractice({
         };
       }),
     );
+    recordDrill(
+      "cases",
+      cells.every((cell) => cell.correct),
+    );
+    if (!signedIn) {
+      for (const cell of cells) {
+        if (!cell.correct) rememberMiss(cell);
+      }
+      return;
+    }
     try {
       const result = await recordCaseRound({ caseKey, cells });
       if (result.message) setNote(result.message);
@@ -199,6 +231,19 @@ export function CaseEndingPractice({
           </nav>
         )}
         <DrillOptions settings={settings} onChange={update} />
+        <div className="cyrillic-keys" role="group" aria-label="Cyrillic letters">
+          {["ё", "ы", "ь", "ъ", "й"].map((letter) => (
+            <button
+              key={letter}
+              type="button"
+              className="cyrillic-key"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => insertIntoFocusedInput(letter)}
+            >
+              {letter}
+            </button>
+          ))}
+        </div>
         <label className="toggle">
           <input
             type="checkbox"
@@ -230,7 +275,12 @@ export function CaseEndingPractice({
                 <tbody>
                   {genders.map((gender) => (
                     <tr key={gender}>
-                      <th scope="row">{gender}</th>
+                      <th scope="row">
+                        {gender}
+                        <div className="muted">
+                          {cases[caseKey].examples[gender].map((example) => example.form).join(" · ")}
+                        </div>
+                      </th>
                       <td>{cases[caseKey].answers[gender].adjective.join(" / ")}</td>
                       <td>
                         {cases[caseKey].answers[gender].noun.map((ending) => ending || "—").join(" / ")}
@@ -271,7 +321,12 @@ export function CaseEndingPractice({
               <tbody>
                 {genders.map((gender) => (
                   <tr key={gender}>
-                    <th scope="row">{gender}</th>
+                    <th scope="row">
+                      {gender}
+                      <div className="muted">
+                        {definition.examples[gender].map((example) => example.form).join(" · ")}
+                      </div>
+                    </th>
                     {(["adjective", "noun"] as EndingField[]).map((field) => {
                       const key = answerKey(caseKey, gender, field);
                       const value = answers[key] ?? "";

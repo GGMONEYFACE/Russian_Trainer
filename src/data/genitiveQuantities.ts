@@ -1,4 +1,4 @@
-export type NounGender = "masculine" | "feminine" | "neuter";
+export type NounGender = "masculine" | "feminine" | "neuter" | "plural";
 
 export type QuantityKind = "1" | "2-4" | "5+" | "mnogo" | "net";
 
@@ -37,8 +37,10 @@ export type GenitivePracticeItem = {
   adjectiveEnglish: string;
   nounNominative: string;
   nounEnglish: string;
-  /** Full declined answer the student should type. */
+  /** Preferred answer, also accepted[0]. Feminine 2–4 prefers nominative plural adjective. */
   answer: string;
+  /** Every phrase that should be marked correct. */
+  accepted: string[];
   answerEn: string;
   caseHint: string;
 };
@@ -65,94 +67,122 @@ export const quantityRules: {
   {
     kind: "1",
     title: "1",
-    when: "After один / одна / одно / одни(or the digit 1).",
-    caseForAdj: "Nominative singular",
-    caseForNoun: "Nominative singular",
-    example: "одна красная тетрадь",
+    when: "After один / одна / одно (or the digit 1). одни is separate: it takes the plural.",
+    caseForAdj: "Nominative singular, or nominative plural after одни",
+    caseForNoun: "Nominative singular, or nominative plural after одни",
+    example: "одна старая лампа",
   },
   {
     kind: "2-4",
     title: "2–4",
     when: "After два / две, три, четыре.",
-    caseForAdj: "Genitive plural (−ых / −их)",
+    caseForAdj: "Feminine: nominative plural (usual) or genitive plural. Masculine and neuter: genitive plural.",
     caseForNoun: "Genitive singular",
-    example: "две красных тетради",
+    example: "две новые юбки",
   },
   {
     kind: "5+",
     title: "5+",
     when: "After пять and higher numbers.",
-    caseForAdj: "Genitive plural (−ых / −их)",
+    caseForAdj: "Genitive plural (-ых / -их)",
     caseForNoun: "Genitive plural",
-    example: "пять красных тетрадей",
+    example: "пять старых ламп",
   },
   {
     kind: "mnogo",
     title: "много",
     when: "After много, мало, сколько, несколько, and similar quantity words.",
-    caseForAdj: "Genitive plural (−ых / −их)",
+    caseForAdj: "Genitive plural (-ых / -их)",
     caseForNoun: "Genitive plural",
-    example: "много красных тетрадей",
+    example: "много старых ламп",
   },
   {
     kind: "net",
     title: "нет",
     when: "After нет when you mean “there aren’t any / no …”.",
-    caseForAdj: "Genitive plural (−ых / −их)",
+    caseForAdj: "Genitive plural (-ых / -их)",
     caseForNoun: "Genitive plural",
-    example: "нет красных тетрадей",
+    example: "нет старых ламп",
   },
+];
+
+/** Genitive plural endings by the nominative ending of the noun. ∅ is a zero ending. — means that class does not occur. */
+export const genitivePluralColumns = [
+  { key: "hard", label: "hard consonant" },
+  { key: "j", label: "-й" },
+  { key: "soft", label: "-ь" },
+  { key: "hush", label: "ж / ш / ч / щ" },
+  { key: "ts", label: "ц" },
+  { key: "a", label: "-а" },
+  { key: "ya", label: "-я" },
+  { key: "iya", label: "-ия / -ие" },
+  { key: "o", label: "-о" },
+  { key: "e", label: "-е" },
+] as const;
+
+export const genitivePluralNotes = [
+  "ц takes -ев when the ending is unstressed (месяцев) and -ов when it is stressed (отцов, огурцов).",
+  "-ия and -ие take -ий (история → историй, здание → зданий).",
+  "∅ is a zero ending. неделя → недель keeps ь in the stem, not as the ending. дядя → дядей.",
+  // TODO: feminine nouns that themselves end in ж/ш/ч/щ (рожь, ложь) are not on this chart.
 ];
 
 export const genitiveEndingCharts = {
   adjectives: {
     singular: {
-      masculine: "−ого / −его",
-      feminine: "−ой / −ей",
-      neuter: "−ого / −его",
+      masculine: "-ого / -его",
+      feminine: "-ой / -ей",
+      neuter: "-ого / -его",
     },
     plural: {
-      masculine: "−ых / −их",
-      feminine: "−ых / −их",
-      neuter: "−ых / −их",
+      masculine: "-ых / -их",
+      feminine: "-ых / -их",
+      neuter: "-ых / -их",
     },
   },
   nouns: {
     singular: {
-      masculine: "−а / −я",
-      feminine: "−ы / −и",
-      neuter: "−а / −я",
+      masculine: "-а / -я",
+      feminine: "-ы / -и",
+      neuter: "-а / -я",
     },
-    consonants: {
-      masculine: "−ов",
-      feminine: "—",
-      neuter: "—",
-    },
-    й: {
-      masculine: "−ев",
-      feminine: "−",
-      neuter: "−",
-    },
-    ь: {
-      masculine: "−ей",
-      feminine: "−ей",
-      neuter: "−ей",
-    },
-    ж: {
-      masculine: "−ей",
-      feminine: "—",
-      neuter: "—",
-    },
-    а: {
-      masculine: "−",
-      feminine: "∅",
-      neuter: "∅",
-    },
-    я: {
-      masculine: "−",
-      feminine: "—ь / ∅",
-      neuter: "—",
-      // TODO: neuter nouns in -ие (здание → зданий) are not on this chart.
+    plural: {
+      masculine: {
+        hard: "-ов",
+        j: "-ев",
+        soft: "-ей",
+        hush: "-ей",
+        ts: "-ев / -ов",
+        a: "∅",
+        ya: "-ей",
+        iya: "—",
+        o: "—",
+        e: "—",
+      },
+      feminine: {
+        hard: "—",
+        j: "—",
+        soft: "-ей",
+        hush: "—",
+        ts: "—",
+        a: "∅",
+        ya: "∅",
+        iya: "-ий",
+        o: "—",
+        e: "—",
+      },
+      neuter: {
+        hard: "—",
+        j: "—",
+        soft: "—",
+        hush: "—",
+        ts: "—",
+        a: "—",
+        ya: "—",
+        iya: "-ий",
+        o: "∅",
+        e: "-ей",
+      },
     },
   },
 };
@@ -210,7 +240,7 @@ export const genitivePairs: GenitivePair[] = [
     id: "sinyaya-ruchka",
     gender: "feminine",
     adjectiveLemma: "синий",
-    adjectiveEnglish: "blue",
+    adjectiveEnglish: "dark blue",
     nounEnglish: "pen",
     nominativeSingular: {
       adjective: "синяя",
@@ -298,7 +328,7 @@ export const genitivePairs: GenitivePair[] = [
     id: "siniy-karandash",
     gender: "masculine",
     adjectiveLemma: "синий",
-    adjectiveEnglish: "blue",
+    adjectiveEnglish: "dark blue",
     nounEnglish: "pencil",
     nominativeSingular: {
       adjective: "синий",
@@ -365,7 +395,7 @@ export const genitivePairs: GenitivePair[] = [
     gender: "masculine",
     adjectiveLemma: "коричневый",
     adjectiveEnglish: "brown",
-    nounEnglish: "table",
+    nounEnglish: "table/desk",
     nominativeSingular: {
       adjective: "коричневый",
       noun: "стол",
@@ -408,7 +438,7 @@ export const genitivePairs: GenitivePair[] = [
     id: "sinee-okno",
     gender: "neuter",
     adjectiveLemma: "синий",
-    adjectiveEnglish: "blue",
+    adjectiveEnglish: "dark blue",
     nounEnglish: "window",
     nominativeSingular: {
       adjective: "синее",
@@ -492,10 +522,35 @@ export const genitivePairs: GenitivePair[] = [
       phrase: "интересных книг",
     },
   },
+  {
+    id: "novyye-nozhnitsy",
+    gender: "plural",
+    adjectiveLemma: "новый",
+    adjectiveEnglish: "new",
+    nounEnglish: "scissors",
+    nominativeSingular: {
+      adjective: "новые",
+      noun: "ножницы",
+      phrase: "новые ножницы",
+    },
+    // Plural-only noun: there is no singular genitive. 2–4 is not generated for this pair.
+    // TODO: 2–4 with pluralia tantum (двое ножниц / две пары ножниц) is left out until the course form is fixed.
+    genitiveSingular: {
+      adjective: "новых",
+      noun: "ножниц",
+      phrase: "новых ножниц",
+    },
+    genitivePlural: {
+      adjective: "новых",
+      noun: "ножниц",
+      phrase: "новых ножниц",
+    },
+  },
 ];
 
 function numeralForCue(cue: QuantityCue, gender: NounGender): string {
   if (cue.kind === "1") {
+    if (gender === "plural") return "одни";
     if (gender === "feminine") return "одна";
     if (gender === "neuter") return "одно";
     return "один";
@@ -508,29 +563,33 @@ function numeralForCue(cue: QuantityCue, gender: NounGender): string {
 
 function englishForItem(cue: QuantityCue, pair: GenitivePair): string {
   const adj = pair.adjectiveEnglish;
-  const noun = pair.nounEnglish;
+  const noun = pair.gender === "plural" ? pair.nounEnglish : `${pair.nounEnglish}s`;
   switch (cue.kind) {
     case "1":
-      return `one ${adj} ${noun}`;
+      return pair.gender === "plural" ? `a pair of ${adj} ${pair.nounEnglish}` : `one ${adj} ${pair.nounEnglish}`;
     case "2-4":
-      return `${cue.label} ${adj} ${noun}s`;
+      return `${cue.label} ${adj} ${noun}`;
     case "5+":
-      return `five ${adj} ${noun}s`;
+      return `five ${adj} ${noun}`;
     case "mnogo":
-      return `many ${adj} ${noun}s`;
+      return `many ${adj} ${noun}`;
     case "net":
-      return `no ${adj} ${noun}s`;
+      return `no ${adj} ${noun}`;
     default:
-      return `${adj} ${noun}`;
+      return `${adj} ${pair.nounEnglish}`;
   }
 }
 
-function caseHintFor(kind: QuantityKind): string {
+function caseHintFor(kind: QuantityKind, gender: NounGender): string {
   switch (kind) {
     case "1":
-      return "Nominative singular for adjective and noun";
+      return gender === "plural"
+        ? "одни takes nominative plural"
+        : "Nominative singular for adjective and noun";
     case "2-4":
-      return "Genitive plural adjective + genitive singular noun";
+      return gender === "feminine"
+        ? "Nominative plural adjective (usual) + genitive singular noun"
+        : "Genitive plural adjective + genitive singular noun";
     case "5+":
     case "mnogo":
     case "net":
@@ -540,21 +599,30 @@ function caseHintFor(kind: QuantityKind): string {
   }
 }
 
-function buildAnswer(cue: QuantityCue, pair: GenitivePair): string {
+function nominativePluralAdjective(genitivePluralAdjective: string): string {
+  if (genitivePluralAdjective.endsWith("ых")) return `${genitivePluralAdjective.slice(0, -2)}ые`;
+  if (genitivePluralAdjective.endsWith("их")) return `${genitivePluralAdjective.slice(0, -2)}ие`;
+  return genitivePluralAdjective;
+}
+
+function buildAccepted(cue: QuantityCue, pair: GenitivePair): string[] {
   const lead = numeralForCue(cue, pair.gender);
-  if (cue.kind === "1") {
-    return `${lead} ${pair.nominativeSingular.phrase}`;
-  }
+  if (cue.kind === "1") return [`${lead} ${pair.nominativeSingular.phrase}`];
   if (cue.kind === "2-4") {
-    return `${lead} ${pair.genitivePlural.adjective} ${pair.genitiveSingular.noun}`;
+    const withGenitiveAdjective = `${lead} ${pair.genitivePlural.adjective} ${pair.genitiveSingular.noun}`;
+    if (pair.gender !== "feminine") return [withGenitiveAdjective];
+    const usual = `${lead} ${nominativePluralAdjective(pair.genitivePlural.adjective)} ${pair.genitiveSingular.noun}`;
+    return [usual, withGenitiveAdjective];
   }
-  return `${lead} ${pair.genitivePlural.phrase}`;
+  return [`${lead} ${pair.genitivePlural.phrase}`];
 }
 
 export function buildGenitivePracticeItems(): GenitivePracticeItem[] {
   const items: GenitivePracticeItem[] = [];
   for (const pair of genitivePairs) {
     for (const cue of quantityCues) {
+      if (pair.gender === "plural" && cue.kind === "2-4") continue;
+      const accepted = buildAccepted(cue, pair);
       items.push({
         id: `${pair.id}:${cue.kind}:${cue.slug}`,
         pairId: pair.id,
@@ -566,9 +634,10 @@ export function buildGenitivePracticeItems(): GenitivePracticeItem[] {
         adjectiveEnglish: pair.adjectiveEnglish,
         nounNominative: pair.nominativeSingular.noun,
         nounEnglish: pair.nounEnglish,
-        answer: buildAnswer(cue, pair),
+        answer: accepted[0],
+        accepted,
         answerEn: englishForItem(cue, pair),
-        caseHint: caseHintFor(cue.kind),
+        caseHint: caseHintFor(cue.kind, pair.gender),
       });
     }
   }

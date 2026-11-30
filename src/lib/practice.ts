@@ -61,3 +61,26 @@ export function adjectiveStem(adjective: string): string {
 export function normalizeEnding(value: string): string {
   return value.trim().replace(/^[\-‑–—]+|[\-‑–—]+$/g, "");
 }
+
+const choiceEndings = ["ый", "ой", "ий", "ая", "яя", "ое", "ее", "ые", "ие"];
+
+/** Four or five choices: the correct adjective plus gender and spelling-rule distractors. */
+export function buildChoiceOptions(item: PracticeItem): string[] {
+  const stem = adjectiveStem(item.adjective);
+  const endings = new Set(choiceEndings);
+  const last = stem.slice(-1);
+  if ("гкхжшчщц".includes(last)) {
+    endings.add("ый");
+    endings.add("ые");
+    endings.add("ое");
+  }
+  const forms = [...new Set([...endings].map((ending) => stem + ending))];
+  const distractors = forms.filter((form) => form !== item.adjective).slice(0, 4);
+  return [item.adjective, ...distractors];
+}
+
+export function mistakenAdjective(item: PracticeItem): string {
+  const correct = adjectiveEnding(item.adjective);
+  const wrong = choiceEndings.find((ending) => ending !== correct) ?? "ая";
+  return adjectiveStem(item.adjective) + wrong;
+}

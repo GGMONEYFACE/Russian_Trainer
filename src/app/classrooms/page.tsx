@@ -6,7 +6,8 @@ import { getCurrentUser } from "@/lib/session";
 import { classroomsFor } from "@/lib/store";
 
 export const metadata = {
-  title: "Classrooms · Russian Trainer",
+  title: "Classrooms",
+  description: "Instructor classrooms for Russian Trainer.",
 };
 
 async function ClassroomsBody() {

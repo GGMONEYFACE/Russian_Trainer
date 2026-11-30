@@ -74,7 +74,7 @@
               "adjective": "чёрная",
               "noun": "сумка",
               "ru": "чёрная сумка",
-              "en": "black purse"
+              "en": "black bag"
             },
             "masculine": {
               "adjective": "чёрный",
@@ -183,7 +183,7 @@
               "adjective": "голубая",
               "noun": "сумка",
               "ru": "голубая сумка",
-              "en": "light blue purse"
+              "en": "light blue bag"
             },
             "masculine": {
               "adjective": "голубой",
@@ -220,7 +220,7 @@
               "adjective": "коричневый",
               "noun": "стол",
               "ru": "коричневый стол",
-              "en": "brown desk/table"
+              "en": "brown table/desk"
             },
             "neuter": null,
             "plural": {
@@ -240,7 +240,7 @@
               "adjective": "жёлтая",
               "noun": "сумка",
               "ru": "жёлтая сумка",
-              "en": "yellow purse"
+              "en": "yellow bag"
             },
             "masculine": {
               "adjective": "жёлтый",
@@ -287,7 +287,7 @@
               "adjective": "серая",
               "noun": "сумка",
               "ru": "серая сумка",
-              "en": "gray purse"
+              "en": "gray bag"
             },
             "masculine": {
               "adjective": "серый",
@@ -675,13 +675,44 @@
               "ru": "французский художник",
               "en": "French artist"
             },
-            "neuter": null,
+            "neuter": {
+              "adjective": "французское",
+              "noun": "кино",
+              "ru": "французское кино",
+              "en": "French cinema"
+            },
             "plural": {
               "adjective": "французские",
               "noun": "картины",
               "ru": "французские картины",
               "en": "French paintings"
             }
+          },
+          "also": {
+            "feminine": [
+              {
+                "adjective": "французская",
+                "noun": "литература",
+                "ru": "французская литература",
+                "en": "French literature"
+              }
+            ],
+            "masculine": [
+              {
+                "adjective": "французский",
+                "noun": "поэт",
+                "ru": "французский поэт",
+                "en": "French poet"
+              }
+            ],
+            "plural": [
+              {
+                "adjective": "французские",
+                "noun": "романы",
+                "ru": "французские романы",
+                "en": "French novels"
+              }
+            ]
           }
         },
         {
@@ -769,37 +800,6 @@
               "noun": "романы",
               "ru": "классические романы",
               "en": "classical novels"
-            }
-          }
-        },
-        {
-          "lemma": "французский",
-          "english": "French",
-          "stem": "soft",
-          "forms": {
-            "feminine": {
-              "adjective": "французская",
-              "noun": "литература",
-              "ru": "французская литература",
-              "en": "French literature"
-            },
-            "masculine": {
-              "adjective": "французский",
-              "noun": "поэт",
-              "ru": "французский поэт",
-              "en": "French poet"
-            },
-            "neuter": {
-              "adjective": "французское",
-              "noun": "кино",
-              "ru": "французское кино",
-              "en": "French cinema"
-            },
-            "plural": {
-              "adjective": "французские",
-              "noun": "романы",
-              "ru": "французские романы",
-              "en": "French novels"
             }
           }
         }
@@ -1126,7 +1126,7 @@
         },
         {
           "lemma": "невысокий",
-          "english": "not tall",
+          "english": "short",
           "stem": "soft",
           "forms": {
             "feminine": {
@@ -1390,9 +1390,9 @@
           "forms": {
             "feminine": {
               "adjective": "семейная",
-              "noun": "школа",
-              "ru": "семейная школа",
-              "en": "family school"
+              "noun": "фотография",
+              "ru": "семейная фотография",
+              "en": "family photo"
             },
             "masculine": null,
             "neuter": null,
@@ -1451,7 +1451,7 @@
       "adjective": "чёрная",
       "noun": "сумка",
       "phraseRu": "чёрная сумка",
-      "phraseEn": "black purse",
+      "phraseEn": "black bag",
       "options": [
         "чёрный",
         "чёрная",
@@ -1698,7 +1698,7 @@
       "adjective": "голубая",
       "noun": "сумка",
       "phraseRu": "голубая сумка",
-      "phraseEn": "light blue purse",
+      "phraseEn": "light blue bag",
       "options": [
         "голубой",
         "голубая",
@@ -1793,7 +1793,7 @@
       "adjective": "коричневый",
       "noun": "стол",
       "phraseRu": "коричневый стол",
-      "phraseEn": "brown desk/table",
+      "phraseEn": "brown table/desk",
       "options": [
         "коричневый",
         "коричневая",
@@ -1831,7 +1831,7 @@
       "adjective": "жёлтая",
       "noun": "сумка",
       "phraseRu": "жёлтая сумка",
-      "phraseEn": "yellow purse",
+      "phraseEn": "yellow bag",
       "options": [
         "жёлтый",
         "жёлтая",
@@ -1926,7 +1926,7 @@
       "adjective": "серая",
       "noun": "сумка",
       "phraseRu": "серая сумка",
-      "phraseEn": "gray purse",
+      "phraseEn": "gray bag",
       "options": [
         "серый",
         "серая",
@@ -3556,7 +3556,7 @@
       "setId": "appearance_new",
       "setTitle": "Beginner's Russian: Appearance",
       "lemma": "невысокий",
-      "lemmaEnglish": "not tall",
+      "lemmaEnglish": "short",
       "gender": "feminine",
       "adjective": "невысокая",
       "noun": "девушка",
@@ -3573,7 +3573,7 @@
       "setId": "appearance_new",
       "setTitle": "Beginner's Russian: Appearance",
       "lemma": "невысокий",
-      "lemmaEnglish": "not tall",
+      "lemmaEnglish": "short",
       "gender": "masculine",
       "adjective": "невысокий",
       "noun": "мальчик",
@@ -3817,14 +3817,18 @@
       "lemmaEnglish": "family",
       "gender": "feminine",
       "adjective": "семейная",
-      "noun": "школа",
-      "phraseRu": "семейная школа",
-      "phraseEn": "family school",
+      "noun": "фотография",
+      "phraseRu": "семейная фотография",
+      "phraseEn": "family photo",
       "options": [
         "семейная"
       ],
       "correct": "семейная"
     }
   ],
-  "spellingNote": "After г, к, х, ж, ш, ч, or щ, write и instead of ы: хороший → хорошие, русский → русские, лёгкий. Feminine stays -ая (хорошая, русская), not -яя. A true soft stem is синий / синяя / синее / синие."
+  "spellingNote": "After г, к, х, ж, ш, ч, or щ, write и instead of ы: хороший → хорошие, русский → русские. Feminine stays -ая (хорошая), not -яя. A true soft stem is синий / синяя / синее / синие. After ж, ш, ч, щ, or ц, write е for an unstressed о: хорошее, хорошего. A stressed о stays: большое, большого.",
+  "hushNeuter": {
+    "unstressed": "-ее (хорошее)",
+    "stressed": "-ое (большое)"
+  }
 }

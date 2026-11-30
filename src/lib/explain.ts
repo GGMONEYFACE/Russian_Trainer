@@ -58,12 +58,43 @@ export function explainNoun(item: PracticeItem) {
 }
 
 export function explainGenitive(item: GenitivePracticeItem) {
-  if (item.kind === "1") return explanations.quantityOne;
+  if (item.kind === "1") {
+    return item.gender === "plural" ? explanations.quantityOdni : explanations.quantityOne;
+  }
   if (item.kind === "2-4") {
-    return fillTemplate(explanations.quantityTwoToFour, { gender: item.gender });
+    return item.gender === "feminine"
+      ? explanations.quantityTwoToFourFeminine
+      : explanations.quantityTwoToFour;
   }
   const cue = item.kind === "5+" ? "5+" : item.kind === "mnogo" ? "много" : "нет";
   return fillTemplate(explanations.quantityPlural, { cue });
+}
+
+function normWord(value: string) {
+  return value.trim().toLocaleLowerCase("ru").replace(/ё/g, "е");
+}
+
+/** Adjective and noun are marked separately so a miss names which part failed. */
+export function explainGenitiveParts(item: GenitivePracticeItem, given: string) {
+  const expectedParts = item.accepted.map((phrase) => {
+    const words = phrase.split(/\s+/);
+    return { lead: normWord(words[0] ?? ""), adjective: normWord(words[1] ?? ""), noun: normWord(words[2] ?? "") };
+  });
+  const givenWords = given.trim().split(/\s+/);
+  const got = {
+    lead: normWord(givenWords[0] ?? ""),
+    adjective: normWord(givenWords[1] ?? ""),
+    noun: normWord(givenWords[2] ?? ""),
+  };
+  const preferred = expectedParts[0];
+  const adjOk = expectedParts.some((part) => part.adjective === got.adjective);
+  const nounOk = expectedParts.some((part) => part.noun === got.noun);
+  const leadOk = expectedParts.some((part) => part.lead === got.lead);
+  const rule = explainGenitive(item);
+  if (!leadOk) return `The quantity word is ${preferred.lead}. ${rule}`;
+  if (adjOk && !nounOk) return `Adjective ✓, noun ✗: ${preferred.noun}, not ${got.noun || "—"}. ${rule}`;
+  if (!adjOk && nounOk) return `Adjective ✗: ${preferred.adjective}, not ${got.adjective || "—"}. Noun ✓. ${rule}`;
+  return rule;
 }
 
 export function explainCaseMiss(

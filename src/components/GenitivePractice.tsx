@@ -13,9 +13,11 @@ import {
   type QuantityKind,
 } from "@/data/genitiveQuantities";
 import { phraseEndingTiles } from "@/data/morphemes";
-import { explainGenitive } from "@/lib/explain";
+import { explainGenitiveParts } from "@/lib/explain";
 import { shuffle } from "@/lib/practice";
-import { judgeAnswer, quickPhrase } from "@/lib/russian";
+import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
+import { recordDrill } from "@/lib/progress";
+import { judgeAny, quickPhrase } from "@/lib/russian";
 
 type RoundResult = {
   item: GenitivePracticeItem;
@@ -37,9 +39,10 @@ function itemsForKind(items: GenitivePracticeItem[], kind: "all" | QuantityKind)
   return items.filter((item) => item.kind === kind);
 }
 
-function buildQueue(items: GenitivePracticeItem[], randomize: boolean) {
+function buildQueue(items: GenitivePracticeItem[], randomize: boolean, limit = 12) {
   const source = randomize ? shuffle(items) : items;
-  return source.slice(0, Math.min(12, items.length));
+  const cap = limit <= 0 ? items.length : limit;
+  return source.slice(0, Math.min(cap, source.length));
 }
 
 export function GenitivePractice({
@@ -58,7 +61,9 @@ export function GenitivePractice({
   const { settings, update } = useDrillSettings();
   const [kindFilter, setKindFilter] = useState<"all" | QuantityKind>(initialKind);
   // Deterministic first paint so server HTML and hydration match; reshuffle after mount.
-  const [queue, setQueue] = useState(() => buildQueue(itemsForKind(items, initialKind), false));
+  const [sessionLimit, setSessionLimit] = useState(12);
+  const [revealed, setRevealed] = useState(false);
+  const [queue, setQueue] = useState(() => buildQueue(itemsForKind(items, initialKind), false, 12));
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [checked, setChecked] = useState(false);
@@ -76,14 +81,15 @@ export function GenitivePractice({
 
   const pool = useMemo(() => itemsForKind(items, kindFilter), [items, kindFilter]);
 
-  function startSession(nextPool = pool) {
+  function startSession(nextPool = pool, limit = sessionLimit) {
     roundGeneration.current += 1;
     setAssignmentNote("");
     setRoundResults([]);
-    setQueue(buildQueue(nextPool, true));
+    setQueue(buildQueue(nextPool, true, limit));
     setIndex(0);
     setAnswer("");
     setChecked(false);
+    setRevealed(false);
     setSessionCorrect(0);
     setSessionTotal(0);
     setHintUsed(false);
@@ -97,6 +103,14 @@ export function GenitivePractice({
   }
 
   const current = queue[index];
+
+  useEffect(() => {
+    if (!signedIn) return;
+    const pending = loadMisses();
+    if (pending.length === 0) return;
+    clearMisses();
+    for (const miss of pending) void recordAttempt({ ...miss, correct: false });
+  }, [signedIn]);
 
   useEffect(() => {
     if (didShuffle.current) return;
@@ -135,7 +149,17 @@ export function GenitivePractice({
   async function grade(givenRaw: string) {
     if (!current || checked || !givenRaw.trim()) return;
     const given = answerFromField(givenRaw, settings.transliterate);
-    const judged = judgeAnswer(given, current.answer, settings);
+    const judged = judgeAny(given, current.accepted, settings);
+    if (!signedIn && !judged.correct) {
+      rememberMiss({
+        questionKey: `genitive-case:${current.id}`,
+        practiceId: "genitive-case",
+        prompt: `${current.cueLabel} + ${current.adjectiveLemma} + ${current.nounNominative}`,
+        detail: current.kind,
+        expected: current.accepted.join(" / "),
+        given,
+      });
+    }
     if (signedIn) {
       try {
         await recordAttempt({
@@ -143,7 +167,7 @@ export function GenitivePractice({
           practiceId: "genitive-case",
           prompt: `${current.cueLabel} + ${current.adjectiveLemma} + ${current.nounNominative}`,
           detail: hintUsed ? `${current.kind} · hint` : current.kind,
-          expected: current.answer,
+          expected: current.accepted.join(" / "),
           given,
           correct: judged.correct,
         });
@@ -157,6 +181,7 @@ export function GenitivePractice({
     setRoundResults((results) => [...results, { item: current, answer: given, correct: judged.correct }]);
     setSessionTotal((n) => n + 1);
     if (judged.correct) setSessionCorrect((n) => n + 1);
+    recordDrill("genitive", judged.correct);
   }
 
   function submitAnswer(event: FormEvent<HTMLFormElement>) {
@@ -171,6 +196,16 @@ export function GenitivePractice({
     setHintUsed(false);
     setWarning("");
     setTilePicks([]);
+    setRevealed(false);
+  }
+
+  function revealAnswer() {
+    if (!current || checked) return;
+    setAnswer(current.answer);
+    setRevealed(true);
+    setChecked(true);
+    setRoundResults((results) => [...results, { item: current, answer: current.answer, correct: false }]);
+    setSessionTotal((n) => n + 1);
   }
 
   if (!current) {
@@ -189,7 +224,13 @@ export function GenitivePractice({
           <p className="prompt__eyebrow">Round complete</p>
           <h2 className="section__title">Your results</h2>
           <p className="section__lede">
-            {correctCount} right · {roundResults.length - correctCount} wrong
+            {correctCount} right · {roundResults.length - correctCount} to review
+            {roundResults.some((result) => !result.correct)
+              ? `. Missed: ${roundResults
+                  .filter((result) => !result.correct)
+                  .map((result) => result.item.answer)
+                  .join("; ")}`
+              : ""}
           </p>
           {assignmentNote ? <p className="section__lede">{assignmentNote}</p> : null}
         </div>
@@ -235,7 +276,7 @@ export function GenitivePractice({
     );
   }
 
-  const isCorrect = checked && judgeAnswer(answer, current.answer, settings).correct;
+  const isCorrect = checked && !revealed && judgeAny(answer, current.accepted, settings).correct;
   const blanks = settings.quickMode ? quickPhrase(current.answer, current.lead) : null;
   const tileBank = [...new Set(phraseEndingTiles)];
   const rule = quantityRules.find((item) => item.kind === current.kind);
@@ -267,6 +308,22 @@ export function GenitivePractice({
             </select>
           </label>
         )}
+        <label className="field">
+          <span>Session length</span>
+          <select
+            value={String(sessionLimit)}
+            onChange={(event) => {
+              const limit = Number(event.target.value);
+              setSessionLimit(limit);
+              startSession(pool, limit);
+            }}
+          >
+            <option value="8">8</option>
+            <option value="12">12</option>
+            <option value="24">24</option>
+            <option value="0">All</option>
+          </select>
+        </label>
         <DrillOptions settings={settings} onChange={update} />
         <p className="field">
           <span>Task</span>
@@ -381,6 +438,9 @@ export function GenitivePractice({
             >
               Check
             </button>
+            <button type="button" className="btn btn--ghost-dark" disabled={checked} onClick={revealAnswer}>
+              Show answer
+            </button>
             <button
               type="button"
               className="btn btn--ghost-dark"
@@ -398,13 +458,16 @@ export function GenitivePractice({
             label="Full phrase"
             value={answer}
             onChange={setAnswer}
-            placeholder="например: много красных тетрадей"
+            placeholder="например: много старых ламп"
             disabled={checked}
             transliterate={settings.transliterate}
             inputRef={answerInputRef}
           />
           <button type="submit" className="btn btn--primary" disabled={checked || !answer.trim()}>
             Check
+          </button>
+          <button type="button" className="btn btn--ghost-dark" disabled={checked} onClick={revealAnswer}>
+            Show answer
           </button>
         </form>
       )}
@@ -419,7 +482,7 @@ export function GenitivePractice({
               {settings.showGloss ? <span> — {current.answerEn}</span> : null}
             </p>
             {warning ? <p className="rule-explain">{warning}</p> : null}
-            {!isCorrect ? <p className="rule-explain">{explainGenitive(current)}</p> : null}
+            {!isCorrect ? <p className="rule-explain">{explainGenitiveParts(current, revealed ? "" : answer)}</p> : null}
           </div>
           <button ref={nextButtonRef} type="button" className="btn btn--primary" onClick={next}>
             Next

@@ -7,7 +7,8 @@ import { getCurrentUser } from "@/lib/session";
 import { adminMisses, adminPeople, adminScores, adminSuggestions } from "@/lib/store";
 
 export const metadata = {
-  title: "Admin · Russian Trainer",
+  title: "Admin",
+  description: "Russian Trainer admin tools.",
   robots: { index: false, follow: false },
 };
 

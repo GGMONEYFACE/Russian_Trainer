@@ -3,7 +3,8 @@ import { SuggestionForm } from "@/components/SuggestionForm";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata = {
-  title: "Suggestions · Russian Trainer",
+  title: "Suggestions",
+  description: "Send a correction or a word that should be added to Russian Trainer.",
 };
 
 async function SuggestionsBody() {
