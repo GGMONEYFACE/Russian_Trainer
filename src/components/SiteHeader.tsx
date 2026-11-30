@@ -1,7 +1,15 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { AccountNav } from "@/components/AccountNav";
+import { MissSync } from "@/components/MissSync";
 import { MobileNav } from "@/components/MobileNav";
+import { getCurrentUser } from "@/lib/session";
+
+async function SignedInMissSync() {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return <MissSync />;
+}
 
 const links = [
   { href: "/learn", label: "Learn" },
@@ -18,6 +26,9 @@ export function SiteHeader() {
           <span className="brand-mark__ru">Русский</span>
           <span className="brand-mark__en"> Trainer</span>
         </Link>
+        <Suspense fallback={null}>
+          <SignedInMissSync />
+        </Suspense>
         <MobileNav>
           {links.map((link) => (
             <Link key={link.href} href={link.href} className="site-nav__link">

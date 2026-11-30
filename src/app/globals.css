@@ -482,6 +482,7 @@ a.path-item,
 
 .page-hero {
   padding: 3rem 0 1.5rem;
+  scroll-margin-top: 5.5rem;
 }
 
 .page-hero h1 {
@@ -1282,20 +1283,25 @@ a.path-item,
 
 .table-scroll {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-x: contain;
 }
 
 .table-scroll > table {
+  width: max-content;
   min-width: 40rem;
 }
 
 @media (max-width: 720px) {
-  .table-scroll::after {
+  .table-scroll::before {
     content: "Swipe for more columns";
     display: block;
-    margin-top: 0.35rem;
+    position: sticky;
+    left: 0;
+    width: max-content;
+    margin-bottom: 0.35rem;
     color: var(--ink-soft);
     font-size: 0.82rem;
   }
@@ -1303,6 +1309,37 @@ a.path-item,
 
 .micro-drill {
   margin: 1.25rem 0 0;
+}
+
+.micro-drill__hint {
+  margin: 0.75rem 0 0;
+  color: rgba(247, 250, 252, 0.82);
+}
+
+.hero__account {
+  margin: 0.85rem 0 0;
+  color: rgba(247, 250, 252, 0.78);
+}
+
+.micro-drill__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0;
+}
+
+.genitive-prompt__cue {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(180, 35, 24, 0.1);
+  font-size: 0.95rem;
+}
+
+.genitive-prompt__pair {
+  margin: 0.2rem 0 0;
+  font-size: 1.35rem;
 }
 
 .micro-drill input {
@@ -1379,7 +1416,13 @@ a.path-item,
     transition: transform 200ms ease, visibility 200ms ease;
   }
 
+  .mobile-nav-details:not([open]) > .site-nav--drawer,
+  .mobile-nav-details:not([open]) > .nav-backdrop {
+    display: none;
+  }
+
   .mobile-nav-details[open] > .site-nav--drawer {
+    display: flex;
     transform: translate3d(0, 0, 0);
     visibility: visible;
     pointer-events: auto;

@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --experimental-strip-types --test src/data/grammar.test.ts"
+    "test": "node --experimental-strip-types --test src/data/grammar.test.ts src/lib/grading.test.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

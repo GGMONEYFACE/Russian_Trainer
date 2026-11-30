@@ -17,8 +17,11 @@ export default function Home() {
             the phrase.
           </p>
           <HeroMicroDrill />
+          <p className="hero__account">
+            Sign in to save misses, keep progress, and sync them across devices.
+          </p>
           <div className="cta-row">
-            <Link href="/practice" className="btn btn--primary">
+            <Link href="/practice/gender" className="btn btn--primary">
               Start Level 1 practice
             </Link>
             <Link href="/learn" className="btn btn--ghost">
@@ -38,13 +41,18 @@ export default function Home() {
             character, and daily free time. The drills practice the grammar move.
           </p>
           <div className="path-list">
-            <Link href="/practice" className="path-item path-item--active">
+            <Link href="/practice/gender" className="path-item path-item--active">
               <span className="path-item__tag">Live now</span>
               <h3>Level 1 · Gender agreement</h3>
               <p>
                 Nominative adjective endings for masculine, feminine, neuter, and
-                plural, plus the case-ending charts.
+                plural.
               </p>
+            </Link>
+            <Link href="/practice/case-endings" className="path-item path-item--active">
+              <span className="path-item__tag">Live now</span>
+              <h3>Case endings</h3>
+              <p>All six cases, with declension class, animacy, and a plural row.</p>
             </Link>
             <Link href="/practice/genitive" className="path-item path-item--active">
               <span className="path-item__tag">Live now</span>

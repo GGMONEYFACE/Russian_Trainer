@@ -8,6 +8,7 @@ import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
 import { MarkedPhrase } from "@/components/MarkedPhrase";
 import { answerFromField, RussianField } from "@/components/RussianField";
 import {
+  pluraliaTantumNote,
   quantityRules,
   type GenitivePracticeItem,
   type QuantityKind,
@@ -15,7 +16,7 @@ import {
 import { phraseEndingTiles } from "@/data/morphemes";
 import { explainGenitiveParts } from "@/lib/explain";
 import { shuffle } from "@/lib/practice";
-import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
+import { rememberMiss } from "@/lib/misses";
 import { recordDrill } from "@/lib/progress";
 import { judgeAny, quickPhrase } from "@/lib/russian";
 
@@ -105,14 +106,6 @@ export function GenitivePractice({
   const current = queue[index];
 
   useEffect(() => {
-    if (!signedIn) return;
-    const pending = loadMisses();
-    if (pending.length === 0) return;
-    clearMisses();
-    for (const miss of pending) void recordAttempt({ ...miss, correct: false });
-  }, [signedIn]);
-
-  useEffect(() => {
     if (didShuffle.current) return;
     didShuffle.current = true;
     startSession(itemsForKind(items, initialKind));
@@ -143,7 +136,10 @@ export function GenitivePractice({
   }, [checked]);
 
   useEffect(() => {
-    if (current && !checked) answerInputRef.current?.focus();
+    if (current && !checked) {
+      answerInputRef.current?.focus({ preventScroll: true });
+      document.querySelector(".page-hero")?.scrollIntoView({ block: "start" });
+    }
   }, [current, checked]);
 
   async function grade(givenRaw: string) {
@@ -244,8 +240,17 @@ export function GenitivePractice({
                 </span>
               </div>
               <p className="round-review__phrase">
-                {result.item.cueLabel} + {result.item.adjectiveLemma} + {result.item.nounNominative}
+                <span className="genitive-prompt__cue">{result.item.cueLabel}</span>
+                {" · "}
+                {result.item.adjectiveLemma} · {result.item.nounNominative}
               </p>
+              {!result.correct ? (
+                <p className="rule-explain">
+                  {result.item.accepted.includes(result.answer)
+                    ? "Answer shown."
+                    : explainGenitiveParts(result.item, result.answer)}
+                </p>
+              ) : null}
               <dl className="round-review__answers">
                 <div>
                   <dt>Your answer</dt>
@@ -352,21 +357,15 @@ export function GenitivePractice({
         <p className="prompt__eyebrow">Genitive · quantity cue</p>
         <h2 className="prompt__main genitive-prompt">
           <span className="genitive-prompt__cue">{current.cueLabel}</span>
-          <span className="genitive-prompt__plus" aria-hidden>
-            +
-          </span>
-          <span>{current.adjectiveLemma}</span>
-          <span className="genitive-prompt__plus" aria-hidden>
-            +
-          </span>
-          <span>{current.nounNominative}</span>
         </h2>
+        <p className="genitive-prompt__pair" lang="ru">
+          {current.adjectiveLemma} · {current.nounNominative}
+        </p>
         <p className="prompt__sub">
-          Build the full fixed phrase with the right endings
+          Build the full phrase.
           {settings.showGloss
             ? ` (${current.gender} noun · ${current.adjectiveEnglish} ${current.nounEnglish})`
             : ` (${current.gender} noun)`}
-          .
         </p>
         <p className="prompt__en">
           Hint: {current.caseHint}
@@ -385,6 +384,7 @@ export function GenitivePractice({
           {quantityRules.map((item) => (
             <li key={item.kind}>
               <strong>{item.title}.</strong> {item.when} {item.example}
+              {item.kind === "2-4" ? ` ${pluraliaTantumNote}` : ""}
             </li>
           ))}
         </ul>

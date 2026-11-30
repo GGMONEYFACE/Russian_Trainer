@@ -84,3 +84,9 @@ export function mistakenAdjective(item: PracticeItem): string {
   const wrong = choiceEndings.find((ending) => ending !== correct) ?? "ая";
   return adjectiveStem(item.adjective) + wrong;
 }
+
+/** Find-the-mistake accepts the ending or the full correct adjective. */
+export function mistakeAnswers(adjective: string): string[] {
+  const ending = adjectiveEnding(adjective);
+  return ending === adjective ? [adjective] : [ending, adjective];
+}

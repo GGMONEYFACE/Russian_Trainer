@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { recordAttempt, recordCaseRound } from "@/app/actions/progress";
-import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
+import { useState } from "react";
+import { recordCaseRound } from "@/app/actions/progress";
+import { rememberMiss } from "@/lib/misses";
 import { recordDrill } from "@/lib/progress";
 import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
 import type { DrillSettings } from "@/lib/drillSettings";
@@ -115,14 +115,6 @@ export function CaseEndingPractice({
   const [checked, setChecked] = useState<Partial<Record<CaseKey, boolean>>>({});
   const [multipleChoice, setMultipleChoice] = useState(false);
   const [note, setNote] = useState("");
-
-  useEffect(() => {
-    if (!signedIn) return;
-    const pending = loadMisses();
-    if (pending.length === 0) return;
-    clearMisses();
-    for (const miss of pending) void recordAttempt({ ...miss, correct: false });
-  }, [signedIn]);
 
   const answerKey = (caseKey: CaseKey, gender: Gender, field: EndingField) =>
     `${caseKey}-${gender}-${field}`;

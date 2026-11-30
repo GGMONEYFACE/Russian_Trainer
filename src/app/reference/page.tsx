@@ -5,6 +5,7 @@ import {
   genitiveEndingCharts,
   genitivePluralColumns,
   genitivePluralNotes,
+  pluraliaTantumNote,
   quantityRules,
 } from "@/data/genitiveQuantities";
 import type { Gender, Level1Data, NominativeForm } from "@/lib/types";
@@ -157,6 +158,7 @@ export default function ReferencePage() {
               <p className="quantity-rule__example">
                 <span className="muted">Example</span> {rule.example}
               </p>
+              {rule.kind === "2-4" ? <p className="muted">{pluraliaTantumNote}</p> : null}
             </article>
           ))}
         </div>

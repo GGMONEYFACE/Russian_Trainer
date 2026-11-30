@@ -164,9 +164,9 @@ function sanitizeAttempt(input: AttemptInput): AttemptInput | null {
   const practiceId = clip(input.practiceId, 80);
   const questionKey = clip(input.questionKey, 180);
   const setMatch = /^level1:([a-z0-9_]+)$/.exec(practiceId);
-  const levelKey = /^level1:(.+):(agree|ending|gender)$/.exec(questionKey);
+  const levelKey = /^level1:(.+):(agree|ending|gender|mistake)$/.exec(questionKey);
   const casePractice = /^case-endings:([a-z]+)$/.exec(practiceId);
-  const caseQuestion = /^case:([a-z]+):(masculine|feminine|neuter):(adjective|noun)$/.exec(questionKey);
+  const caseQuestion = /^case:([a-z]+):(masculine|feminine|neuter|plural):(adjective|noun)$/.exec(questionKey);
   const genitiveOk =
     practiceId === "genitive-case" && /^genitive-case:[a-z0-9_+:\-]+$/i.test(questionKey);
   const levelOk = Boolean(
@@ -505,7 +505,7 @@ export async function missedQuestions(userId: string): Promise<MissedQuestion[]>
 
 export async function saveAttempt(userId: string, input: AttemptInput): Promise<ProgressResult> {
   const clean = sanitizeAttempt(input);
-  if (!clean) return { ok: false, message: "" };
+  if (!clean) return { ok: false, message: "ignored" };
   const supabase = await asUser(userId);
   if (!supabase) return { ok: false, message: "" };
   const { error } = await supabase.from("attempts").insert({

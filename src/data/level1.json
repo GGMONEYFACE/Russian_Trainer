@@ -195,7 +195,7 @@
               "adjective": "голубое",
               "noun": "небо",
               "ru": "голубое небо",
-              "en": "blue sky"
+              "en": "light blue sky (небо is conventionally голубое)"
             },
             "plural": {
               "adjective": "голубые",
@@ -493,7 +493,7 @@
               "adjective": "арабские",
               "noun": "фильмы",
               "ru": "арабские фильмы",
-              "en": "Arabic movies"
+              "en": "Arabic films"
             }
           }
         },
@@ -626,14 +626,14 @@
               "adjective": "немецкий",
               "noun": "боевик",
               "ru": "немецкий боевик",
-              "en": "German action movie"
+              "en": "German action film"
             },
             "neuter": null,
             "plural": {
               "adjective": "немецкие",
               "noun": "боевики",
               "ru": "немецкие боевики",
-              "en": "German action movies"
+              "en": "German action films"
             }
           }
         },
@@ -654,7 +654,7 @@
               "adjective": "португальские",
               "noun": "сериалы",
               "ru": "португальские сериалы",
-              "en": "Portuguese TV series (plural)"
+              "en": "Portuguese TV series"
             }
           }
         },
@@ -1376,7 +1376,7 @@
               "adjective": "свободная",
               "noun": "комната",
               "ru": "свободная комната",
-              "en": "free room"
+              "en": "available room"
             },
             "masculine": null,
             "neuter": null,
@@ -1736,7 +1736,7 @@
       "adjective": "голубое",
       "noun": "небо",
       "phraseRu": "голубое небо",
-      "phraseEn": "blue sky",
+      "phraseEn": "light blue sky (небо is conventionally голубое)",
       "options": [
         "голубой",
         "голубая",
@@ -2425,7 +2425,7 @@
       "adjective": "арабские",
       "noun": "фильмы",
       "phraseRu": "арабские фильмы",
-      "phraseEn": "Arabic movies",
+      "phraseEn": "Arabic films",
       "options": [
         "арабский",
         "арабскяя",
@@ -2737,7 +2737,7 @@
       "adjective": "немецкий",
       "noun": "боевик",
       "phraseRu": "немецкий боевик",
-      "phraseEn": "German action movie",
+      "phraseEn": "German action film",
       "options": [
         "немецкий",
         "немецкяя",
@@ -2756,7 +2756,7 @@
       "adjective": "немецкие",
       "noun": "боевики",
       "phraseRu": "немецкие боевики",
-      "phraseEn": "German action movies",
+      "phraseEn": "German action films",
       "options": [
         "немецкий",
         "немецкяя",
@@ -2794,7 +2794,7 @@
       "adjective": "португальские",
       "noun": "сериалы",
       "phraseRu": "португальские сериалы",
-      "phraseEn": "Portuguese TV series (plural)",
+      "phraseEn": "Portuguese TV series",
       "options": [
         "португальский",
         "португальскяя",
@@ -3803,7 +3803,7 @@
       "adjective": "свободная",
       "noun": "комната",
       "phraseRu": "свободная комната",
-      "phraseEn": "free room",
+      "phraseEn": "available room",
       "options": [
         "свободная"
       ],

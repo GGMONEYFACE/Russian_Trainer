@@ -120,7 +120,10 @@ export const genitivePluralColumns = [
   { key: "e", label: "-е" },
 ] as const;
 
+export const pluraliaTantumNote = "с 2–4 use двое ножниц — coming later";
+
 export const genitivePluralNotes = [
+  "Common patterns, not universal rules. Some familiar words take a zero ending: окон (окно), недель (неделя), мест (место).",
   "ц takes -ев when the ending is unstressed (месяцев) and -ов when it is stressed (отцов, огурцов).",
   "-ия and -ие take -ий (история → историй, здание → зданий).",
   "∅ is a zero ending. неделя → недель keeps ь in the stem, not as the ending. дядя → дядей.",

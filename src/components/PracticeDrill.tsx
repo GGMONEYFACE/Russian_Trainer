@@ -17,20 +17,28 @@ import {
   buildChoiceOptions,
   buildPracticeQueue,
   filterPractice,
+  mistakeAnswers,
   mistakenAdjective,
   normalizeEnding,
   shuffle,
 } from "@/lib/practice";
-import { clearMisses, loadMisses, rememberMiss } from "@/lib/misses";
+import { rememberMiss } from "@/lib/misses";
 import {
   loadProgress,
   recordAnswer,
   recordDrill,
   type ProgressState,
 } from "@/lib/progress";
-import { judgeAnswer } from "@/lib/russian";
+import { judgeAny } from "@/lib/russian";
 
 type Mode = "agree" | "ending" | "gender" | "mistake";
+
+function acceptedFor(mode: Mode, item: PracticeItem): string[] {
+  if (mode === "gender") return [item.gender];
+  if (mode === "agree") return [item.correct];
+  if (mode === "mistake") return mistakeAnswers(item.adjective);
+  return [adjectiveEnding(item.adjective)];
+}
 
 type RoundResult = {
   item: PracticeItem;
@@ -106,14 +114,7 @@ export function PracticeDrill({
 
   useEffect(() => {
     setProgress(loadProgress());
-    if (!signedIn) return;
-    const pending = loadMisses();
-    if (pending.length === 0) return;
-    clearMisses();
-    for (const miss of pending) {
-      void recordAttempt({ ...miss, correct: false });
-    }
-  }, [signedIn]);
+  }, []);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -155,7 +156,7 @@ export function PracticeDrill({
     if (current && (mode === "ending" || mode === "mistake") && !selected) {
       const field = answerInputRef.current;
       field?.focus({ preventScroll: true });
-      field?.closest(".drill")?.querySelector(".drill__controls")?.scrollIntoView({ block: "start" });
+      document.querySelector(".page-hero")?.scrollIntoView({ block: "start" });
     }
   }, [current, mode, selected]);
 
@@ -168,13 +169,9 @@ export function PracticeDrill({
 
   async function onChoose(value: string) {
     if (!current || selected) return;
-    const expected =
-      mode === "gender"
-        ? current.gender
-        : mode === "agree"
-          ? current.correct
-          : adjectiveEnding(current.adjective);
-    const judged = judgeAnswer(value, expected, settings);
+    const accepted = acceptedFor(mode, current);
+    const judged = judgeAny(value, accepted, settings);
+    const expected = accepted.join(" / ");
     const correct = judged.correct;
     const detailBase =
       mode === "gender"
@@ -348,13 +345,7 @@ export function PracticeDrill({
     );
   }
 
-  const expectedAnswer =
-    mode === "gender"
-      ? current.gender
-      : mode === "ending"
-        ? adjectiveEnding(current.adjective)
-        : current.correct;
-  const isCorrect = selected !== null && judgeAnswer(selected, expectedAnswer, settings).correct;
+  const isCorrect = selected !== null && judgeAny(selected, acceptedFor(mode, current), settings).correct;
   const ruleText =
     selected && !isCorrect
       ? mode === "gender"
@@ -461,7 +452,7 @@ export function PracticeDrill({
             </h2>
             <p className="prompt__sub">
               {mode === "mistake"
-                ? "This phrase is wrong. Type the correct adjective ending."
+                ? "This phrase is wrong. Type the correct ending, or the whole adjective."
                 : settings.quickMode
                   ? "Tap an ending."
                   : "Type the adjective ending."}

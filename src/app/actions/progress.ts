@@ -18,6 +18,18 @@ export async function recordAttempt(input: AttemptInput): Promise<ProgressResult
   return saveAttempt(user.id, input);
 }
 
+export async function syncMisses(
+  misses: Omit<AttemptInput, "correct">[],
+): Promise<ProgressResult> {
+  const user = await getCurrentUser();
+  if (!user) return quiet;
+  for (const miss of misses.slice(0, 80)) {
+    const saved = await saveAttempt(user.id, { ...miss, correct: false });
+    if (!saved.ok && saved.message !== "ignored") return { ok: false, message: "" };
+  }
+  return { ok: true, message: "" };
+}
+
 export async function finishLevelRound(input: {
   setId: string;
   total: number;

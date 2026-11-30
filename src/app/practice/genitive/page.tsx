@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { GenitivePractice } from "@/components/GenitivePractice";
-import { genitivePracticeItems } from "@/data/genitiveQuantities";
+import { genitivePracticeItems, pluraliaTantumNote } from "@/data/genitiveQuantities";
 import { getCurrentUser } from "@/lib/session";
 import { studentAssignments } from "@/lib/store";
 
@@ -43,10 +43,12 @@ async function GenitiveBody({
       <header className="page-hero">
         <h1>Practice · Genitive case endings</h1>
         <p>
-          Quantity words pick the case: <strong>1</strong> stays nominative,{" "}
-          <strong>2–4</strong> takes genitive singular on the noun, and{" "}
+          Quantity words pick the case. <strong>1</strong> stays nominative.{" "}
+          <strong>2–4</strong> takes genitive singular nouns; feminine adjectives
+          are usually nominative plural (две новые книги), and masculine or
+          neuter adjectives are genitive plural (два новых стола).{" "}
           <strong>5+ / много / нет</strong> take genitive plural. Type the full
-          fixed phrase each time.
+          phrase each time. {pluraliaTantumNote}.
         </p>
         <p>
           Need the ending charts first?{" "}

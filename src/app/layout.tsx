@@ -25,7 +25,6 @@ export const metadata: Metadata = {
   description:
     "Practice Russian adjective–noun agreement, gender, and case endings. Word sets follow Beginner's Russian (Kudyma, Miller, Kagan).",
   openGraph: {
-    title: "Russian Trainer",
     description:
       "Grammar drills for adjective endings, six cases, and genitive quantity phrases.",
     siteName: "Russian Trainer",
@@ -33,7 +32,6 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Russian Trainer",
     description:
       "Grammar drills for adjective endings, six cases, and genitive quantity phrases.",
   },
@@ -69,10 +67,7 @@ export default function RootLayout({
         <main id="content" className="flex-1">{children}</main>
         <footer className="site-footer">
           <div className="shell">
-            Level 1 is adjective–noun agreement. Live drills also cover six case
-            endings and genitive quantities. Level 2 will add accusative and
-            dative in context. Word sets follow Beginner&apos;s Russian (Kudyma,
-            Miller, Kagan).
+            Grammar Lab · Word sets aligned with Beginner&apos;s Russian (Kudyma, Miller, Kagan).
           </div>
         </footer>
       </body>
