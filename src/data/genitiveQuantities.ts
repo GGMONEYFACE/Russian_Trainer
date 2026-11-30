@@ -152,6 +152,7 @@ export const genitiveEndingCharts = {
       masculine: "−",
       feminine: "—ь / ∅",
       neuter: "—",
+      // TODO: neuter nouns in -ие (здание → зданий) are not on this chart.
     },
   },
 };

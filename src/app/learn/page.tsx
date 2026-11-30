@@ -38,7 +38,8 @@ export default function LearnPage() {
           </li>
           <li>
             <strong>Plural</strong> takes <em>-ые / -ие</em> no matter the
-            original gender — новые наушники, русские романы.
+            original gender — новые наушники, русские романы. After г, к, х,
+            ж, ш, ч, щ write <em>и</em>, not <em>ы</em> (хорошие, not хорошые).
           </li>
         </ul>
         <div className="cta-row" style={{ marginTop: "1.75rem" }}>

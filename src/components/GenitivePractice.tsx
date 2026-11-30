@@ -4,13 +4,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { finishGenitiveRound, recordAttempt } from "@/app/actions/progress";
+import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
+import { MarkedPhrase } from "@/components/MarkedPhrase";
+import { answerFromField, RussianField } from "@/components/RussianField";
 import {
-  isGenitiveAnswerCorrect,
   quantityRules,
   type GenitivePracticeItem,
   type QuantityKind,
 } from "@/data/genitiveQuantities";
+import { phraseEndingTiles } from "@/data/morphemes";
+import { explainGenitive } from "@/lib/explain";
 import { shuffle } from "@/lib/practice";
+import { judgeAnswer, quickPhrase } from "@/lib/russian";
 
 type RoundResult = {
   item: GenitivePracticeItem;
@@ -50,6 +55,7 @@ export function GenitivePractice({
   lockFilter?: boolean;
   initialKind?: "all" | QuantityKind;
 }) {
+  const { settings, update } = useDrillSettings();
   const [kindFilter, setKindFilter] = useState<"all" | QuantityKind>(initialKind);
   // Deterministic first paint so server HTML and hydration match; reshuffle after mount.
   const [queue, setQueue] = useState(() => buildQueue(itemsForKind(items, initialKind), false));
@@ -60,6 +66,9 @@ export function GenitivePractice({
   const [sessionTotal, setSessionTotal] = useState(0);
   const [roundResults, setRoundResults] = useState<RoundResult[]>([]);
   const [assignmentNote, setAssignmentNote] = useState("");
+  const [hintUsed, setHintUsed] = useState(false);
+  const [warning, setWarning] = useState("");
+  const [tilePicks, setTilePicks] = useState<string[]>([]);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
   const answerInputRef = useRef<HTMLInputElement>(null);
   const roundGeneration = useRef(0);
@@ -77,6 +86,9 @@ export function GenitivePractice({
     setChecked(false);
     setSessionCorrect(0);
     setSessionTotal(0);
+    setHintUsed(false);
+    setWarning("");
+    setTilePicks([]);
   }
 
   function changeKindFilter(nextKind: "all" | QuantityKind) {
@@ -120,35 +132,45 @@ export function GenitivePractice({
     if (current && !checked) answerInputRef.current?.focus();
   }, [current, checked]);
 
-  async function submitAnswer(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!current || checked || !answer.trim()) return;
-    const correct = isGenitiveAnswerCorrect(answer, current.answer);
+  async function grade(givenRaw: string) {
+    if (!current || checked || !givenRaw.trim()) return;
+    const given = answerFromField(givenRaw, settings.transliterate);
+    const judged = judgeAnswer(given, current.answer, settings);
     if (signedIn) {
       try {
         await recordAttempt({
           questionKey: `genitive-case:${current.id}`,
           practiceId: "genitive-case",
           prompt: `${current.cueLabel} + ${current.adjectiveLemma} + ${current.nounNominative}`,
-          detail: current.kind,
+          detail: hintUsed ? `${current.kind} · hint` : current.kind,
           expected: current.answer,
-          given: answer,
-          correct,
+          given,
+          correct: judged.correct,
         });
       } catch {
         // Local scoring still counts if saving fails.
       }
     }
+    setAnswer(given);
+    setWarning(judged.warning);
     setChecked(true);
-    setRoundResults((results) => [...results, { item: current, answer, correct }]);
+    setRoundResults((results) => [...results, { item: current, answer: given, correct: judged.correct }]);
     setSessionTotal((n) => n + 1);
-    if (correct) setSessionCorrect((n) => n + 1);
+    if (judged.correct) setSessionCorrect((n) => n + 1);
+  }
+
+  function submitAnswer(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void grade(answer);
   }
 
   function next() {
     setIndex((i) => i + 1);
     setAnswer("");
     setChecked(false);
+    setHintUsed(false);
+    setWarning("");
+    setTilePicks([]);
   }
 
   if (!current) {
@@ -213,7 +235,9 @@ export function GenitivePractice({
     );
   }
 
-  const isCorrect = checked && isGenitiveAnswerCorrect(answer, current.answer);
+  const isCorrect = checked && judgeAnswer(answer, current.answer, settings).correct;
+  const blanks = settings.quickMode ? quickPhrase(current.answer, current.lead) : null;
+  const tileBank = [...new Set(phraseEndingTiles)];
   const rule = quantityRules.find((item) => item.kind === current.kind);
 
   return (
@@ -243,9 +267,10 @@ export function GenitivePractice({
             </select>
           </label>
         )}
+        <DrillOptions settings={settings} onChange={update} />
         <p className="field">
           <span>Task</span>
-          <strong>Type the full declined phrase</strong>
+          <strong>{settings.quickMode ? "Tap the endings" : "Type the full declined phrase"}</strong>
         </p>
       </div>
 
@@ -280,8 +305,11 @@ export function GenitivePractice({
           <span>{current.nounNominative}</span>
         </h2>
         <p className="prompt__sub">
-          Build the full fixed phrase with the right endings (
-          {current.gender} noun · {current.adjectiveEnglish} {current.nounEnglish}).
+          Build the full fixed phrase with the right endings
+          {settings.showGloss
+            ? ` (${current.gender} noun · ${current.adjectiveEnglish} ${current.nounEnglish})`
+            : ` (${current.gender} noun)`}
+          .
         </p>
         <p className="prompt__en">
           Hint: {current.caseHint}
@@ -289,45 +317,111 @@ export function GenitivePractice({
         </p>
       </div>
 
-      <form className="ending-answer ending-answer--phrase" onSubmit={submitAnswer}>
-        <label htmlFor="genitive-answer">Full phrase</label>
-        <div className="ending-answer__controls">
-          <input
-            ref={answerInputRef}
+      <details
+        className="hint-drawer"
+        onToggle={(event) => {
+          if (event.currentTarget.open) setHintUsed(true);
+        }}
+      >
+        <summary>Quantity chart</summary>
+        <ul className="rule-list">
+          {quantityRules.map((item) => (
+            <li key={item.kind}>
+              <strong>{item.title}.</strong> {item.when} {item.example}
+            </li>
+          ))}
+        </ul>
+      </details>
+
+      {blanks ? (
+        <div className="quick-phrase">
+          <p className="prompt__main">
+            {blanks.lead}{" "}
+            {blanks.words.map((word, index) => (
+              <span key={`${word.stem}-${index}`}>
+                {word.stem}
+                <span className="prompt__ending">
+                  {tilePicks[index] && tilePicks[index] !== "—" ? tilePicks[index] : "__"}
+                </span>{" "}
+              </span>
+            ))}
+          </p>
+          <div className="ending-tiles" role="group" aria-label="Endings">
+            {tileBank.map((ending) => (
+              <button
+                key={ending}
+                type="button"
+                className="ending-tile"
+                disabled={checked || tilePicks.filter(Boolean).length >= blanks.words.length}
+                onClick={() =>
+                  setTilePicks((currentPicks) => {
+                    const next = [...currentPicks];
+                    const slot = blanks.words.findIndex((_, index) => !next[index]);
+                    if (slot === -1) return currentPicks;
+                    next[slot] = ending;
+                    return next;
+                  })
+                }
+              >
+                {ending}
+              </button>
+            ))}
+          </div>
+          <div className="cta-row">
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={checked || blanks.words.some((_, index) => !tilePicks[index])}
+              onClick={() => {
+                const phrase = `${blanks.lead} ${blanks.words
+                  .map((word, index) => word.stem + (tilePicks[index] === "—" ? "" : tilePicks[index]))
+                  .join(" ")}`;
+                void grade(phrase);
+              }}
+            >
+              Check
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost-dark"
+              disabled={checked}
+              onClick={() => setTilePicks([])}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form className="ending-answer ending-answer--phrase" onSubmit={submitAnswer}>
+          <RussianField
             id="genitive-answer"
-            type="text"
+            label="Full phrase"
             value={answer}
-            onChange={(event) => setAnswer(event.target.value)}
+            onChange={setAnswer}
             placeholder="например: много красных тетрадей"
-            autoComplete="off"
-            spellCheck={false}
             disabled={checked}
-            aria-invalid={checked && !isCorrect}
+            transliterate={settings.transliterate}
+            inputRef={answerInputRef}
           />
-          <button
-            type="submit"
-            className="btn btn--primary"
-            disabled={checked || !answer.trim()}
-          >
+          <button type="submit" className="btn btn--primary" disabled={checked || !answer.trim()}>
             Check
           </button>
-        </div>
-      </form>
+        </form>
+      )}
 
       {checked && (
         <div className={`feedback ${isCorrect ? "is-good" : "is-bad"}`}>
-          <p>
-            {isCorrect ? "Верно!" : "Не совсем."}{" "}
-            <span>
-              {current.answer} — {current.answerEn}
-            </span>
-          </p>
-          <button
-            ref={nextButtonRef}
-            type="button"
-            className="btn btn--primary"
-            onClick={next}
-          >
+          <div>
+            <p>
+              {isCorrect ? "Верно!" : "Не совсем."}{" "}
+              <span>{current.lead} </span>
+              <MarkedPhrase phrase={current.answer.slice(current.lead.length).trim()} />
+              {settings.showGloss ? <span> — {current.answerEn}</span> : null}
+            </p>
+            {warning ? <p className="rule-explain">{warning}</p> : null}
+            {!isCorrect ? <p className="rule-explain">{explainGenitive(current)}</p> : null}
+          </div>
+          <button ref={nextButtonRef} type="button" className="btn btn--primary" onClick={next}>
             Next
           </button>
         </div>

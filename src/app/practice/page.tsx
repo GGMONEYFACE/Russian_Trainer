@@ -61,6 +61,7 @@ async function PracticeBody({
         initialSetId={initialSetId}
         lockSet={lockSet}
         signedIn={Boolean(user)}
+        chart={data}
       />
     </div>
   );

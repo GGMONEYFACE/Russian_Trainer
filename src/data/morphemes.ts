@@ -1,0 +1,87 @@
+/** Longest-first surface endings used to color stem | ending. Not a full morphological parser. */
+export const morphemeEndings = [
+  "ыми",
+  "ими",
+  "ого",
+  "его",
+  "ому",
+  "ему",
+  "ами",
+  "ями",
+  "ых",
+  "их",
+  "ую",
+  "юю",
+  "ая",
+  "яя",
+  "ое",
+  "ее",
+  "ые",
+  "ие",
+  "ый",
+  "ий",
+  "ой",
+  "ей",
+  "ов",
+  "ев",
+  "ём",
+  "ом",
+  "ем",
+  "ам",
+  "ям",
+  "ах",
+  "ях",
+  "ью",
+  "а",
+  "я",
+  "ы",
+  "и",
+  "у",
+  "ю",
+  "е",
+  "о",
+  "ь",
+];
+
+/** Tiles for quick mode on adjective endings. */
+export const adjectiveEndingTiles = ["ый", "ой", "ий", "ая", "яя", "ое", "ее", "ые", "ие", "ую", "юю"];
+
+/** Tiles for quick mode when the answer is a whole phrase. Includes a zero ending. */
+export const phraseEndingTiles = [
+  "—",
+  "ый",
+  "ой",
+  "ий",
+  "ая",
+  "яя",
+  "ое",
+  "ее",
+  "ые",
+  "ие",
+  "ого",
+  "его",
+  "ой",
+  "ей",
+  "ых",
+  "их",
+  "а",
+  "я",
+  "ы",
+  "и",
+  "у",
+  "ю",
+  "ов",
+  "ев",
+  "ей",
+  "ь",
+];
+
+export const spellingConsonants = "гкхжшчщ";
+
+/** Hard ending that learners often write instead of the soft one. */
+export const hardPairOf: Record<string, string> = {
+  ий: "ый",
+  яя: "ая",
+  ее: "ое",
+  ие: "ые",
+};

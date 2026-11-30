@@ -40,6 +40,8 @@ export type Level1Data = {
   level: number;
   title: string;
   subtitle: string;
+  /** Shown under the hard/soft charts. Spelling-rule adjectives are not true soft stems. */
+  spellingNote?: string;
   endings: Record<"hard" | "soft", Record<Gender, string>>;
   genderLabels: Record<
     Gender,

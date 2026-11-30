@@ -113,7 +113,7 @@
               "adjective": "белые",
               "noun": "окна",
               "ru": "белые окна",
-              "en": "white shirts"
+              "en": "white windows"
             }
           }
         },
@@ -194,7 +194,7 @@
             "neuter": {
               "adjective": "голубое",
               "noun": "небо",
-              "ru": "Голубое небо",
+              "ru": "голубое небо",
               "en": "blue sky"
             },
             "plural": {
@@ -293,7 +293,7 @@
               "adjective": "серый",
               "noun": "ноутбук",
               "ru": "серый ноутбук",
-              "en": "gray pencil"
+              "en": "gray laptop"
             },
             "neuter": {
               "adjective": "серое",
@@ -460,7 +460,7 @@
             "neuter": {
               "adjective": "английское",
               "noun": "кино",
-              "ru": "Английское кино",
+              "ru": "английское кино",
               "en": "English cinema"
             },
             "plural": {
@@ -485,14 +485,14 @@
             "masculine": {
               "adjective": "арабский",
               "noun": "певец",
-              "ru": "Арабский певец",
+              "ru": "арабский певец",
               "en": "Arabic singer"
             },
             "neuter": null,
             "plural": {
               "adjective": "арабские",
               "noun": "фильмы",
-              "ru": "Арабские фильмы",
+              "ru": "арабские фильмы",
               "en": "Arabic movies"
             }
           }
@@ -517,7 +517,7 @@
             "neuter": {
               "adjective": "испанское",
               "noun": "вино",
-              "ru": "Испанское вино",
+              "ru": "испанское вино",
               "en": "Spanish wine"
             },
             "plural": {
@@ -542,13 +542,13 @@
             "masculine": {
               "adjective": "итальянский",
               "noun": "композитор",
-              "ru": "Итальянский композитор",
+              "ru": "итальянский композитор",
               "en": "Italian composer"
             },
             "neuter": {
               "adjective": "итальянское",
               "noun": "вино",
-              "ru": "Итальянское вино",
+              "ru": "итальянское вино",
               "en": "Italian wine"
             },
             "plural": {
@@ -573,7 +573,7 @@
             "masculine": {
               "adjective": "китайский",
               "noun": "поэт",
-              "ru": "Китайский поэт",
+              "ru": "китайский поэт",
               "en": "Chinese poet"
             },
             "neuter": null,
@@ -593,7 +593,7 @@
             "feminine": {
               "adjective": "корейская",
               "noun": "музыка",
-              "ru": "Корейская музыка",
+              "ru": "корейская музыка",
               "en": "Korean music"
             },
             "masculine": null,
@@ -619,14 +619,14 @@
             "feminine": {
               "adjective": "немецкая",
               "noun": "актриса",
-              "ru": "Немецкая актриса",
+              "ru": "немецкая актриса",
               "en": "German actress"
             },
             "masculine": {
               "adjective": "немецкий",
               "noun": "боевик",
               "ru": "немецкий боевик",
-              "en": "a German action movie"
+              "en": "German action movie"
             },
             "neuter": null,
             "plural": {
@@ -672,7 +672,7 @@
             "masculine": {
               "adjective": "французский",
               "noun": "художник",
-              "ru": "Французский художник",
+              "ru": "французский художник",
               "en": "French artist"
             },
             "neuter": null,
@@ -692,7 +692,7 @@
             "feminine": {
               "adjective": "японская",
               "noun": "литература",
-              "ru": "Японская литература",
+              "ru": "японская литература",
               "en": "Japanese literature"
             },
             "masculine": {
@@ -704,7 +704,7 @@
             "neuter": {
               "adjective": "японское",
               "noun": "аниме",
-              "ru": "Японское аниме",
+              "ru": "японское аниме",
               "en": "Japanese anime"
             },
             "plural": {
@@ -723,7 +723,7 @@
             "feminine": {
               "adjective": "русская",
               "noun": "литература",
-              "ru": "Русская литература",
+              "ru": "русская литература",
               "en": "Russian literature"
             },
             "masculine": {
@@ -735,7 +735,7 @@
             "neuter": {
               "adjective": "русское",
               "noun": "кино",
-              "ru": "Русское кино",
+              "ru": "русское кино",
               "en": "Russian cinema"
             },
             "plural": {
@@ -748,27 +748,27 @@
         },
         {
           "lemma": "классический",
-          "english": "classic",
+          "english": "classical",
           "stem": "soft",
           "forms": {
             "feminine": {
               "adjective": "классическая",
               "noun": "музыка",
               "ru": "классическая музыка",
-              "en": "German classical music"
+              "en": "classical music"
             },
             "masculine": {
               "adjective": "классический",
               "noun": "писатель",
-              "ru": "Классический писатель",
-              "en": "a classic writer"
+              "ru": "классический писатель",
+              "en": "classical writer"
             },
             "neuter": null,
             "plural": {
               "adjective": "классические",
               "noun": "романы",
-              "ru": "Классические романы",
-              "en": "classic novels"
+              "ru": "классические романы",
+              "en": "classical novels"
             }
           }
         },
@@ -786,13 +786,13 @@
             "masculine": {
               "adjective": "французский",
               "noun": "поэт",
-              "ru": "Французский поэт",
+              "ru": "французский поэт",
               "en": "French poet"
             },
             "neuter": {
               "adjective": "французское",
               "noun": "кино",
-              "ru": "Французское кино",
+              "ru": "французское кино",
               "en": "French cinema"
             },
             "plural": {
@@ -812,20 +812,20 @@
       "nominative": [
         {
           "lemma": "двоюродный",
-          "english": "brother/sister",
+          "english": "cousin",
           "stem": "hard",
           "forms": {
             "feminine": {
               "adjective": "двоюродная",
               "noun": "сестра",
               "ru": "двоюродная сестра",
-              "en": "cousin sister"
+              "en": "female cousin"
             },
             "masculine": {
               "adjective": "двоюродный",
               "noun": "брат",
               "ru": "двоюродный брат",
-              "en": "cousin brother"
+              "en": "male cousin"
             },
             "neuter": null,
             "plural": null
@@ -1546,7 +1546,7 @@
       "adjective": "белые",
       "noun": "окна",
       "phraseRu": "белые окна",
-      "phraseEn": "white shirts",
+      "phraseEn": "white windows",
       "options": [
         "белый",
         "белая",
@@ -1735,7 +1735,7 @@
       "gender": "neuter",
       "adjective": "голубое",
       "noun": "небо",
-      "phraseRu": "Голубое небо",
+      "phraseRu": "голубое небо",
       "phraseEn": "blue sky",
       "options": [
         "голубой",
@@ -1945,7 +1945,7 @@
       "adjective": "серый",
       "noun": "ноутбук",
       "phraseRu": "серый ноутбук",
-      "phraseEn": "gray pencil",
+      "phraseEn": "gray laptop",
       "options": [
         "серый",
         "серая",
@@ -2346,7 +2346,7 @@
       "gender": "neuter",
       "adjective": "английское",
       "noun": "кино",
-      "phraseRu": "Английское кино",
+      "phraseRu": "английское кино",
       "phraseEn": "English cinema",
       "options": [
         "английский",
@@ -2405,7 +2405,7 @@
       "gender": "masculine",
       "adjective": "арабский",
       "noun": "певец",
-      "phraseRu": "Арабский певец",
+      "phraseRu": "арабский певец",
       "phraseEn": "Arabic singer",
       "options": [
         "арабский",
@@ -2424,7 +2424,7 @@
       "gender": "plural",
       "adjective": "арабские",
       "noun": "фильмы",
-      "phraseRu": "Арабские фильмы",
+      "phraseRu": "арабские фильмы",
       "phraseEn": "Arabic movies",
       "options": [
         "арабский",
@@ -2482,7 +2482,7 @@
       "gender": "neuter",
       "adjective": "испанское",
       "noun": "вино",
-      "phraseRu": "Испанское вино",
+      "phraseRu": "испанское вино",
       "phraseEn": "Spanish wine",
       "options": [
         "испанский",
@@ -2541,7 +2541,7 @@
       "gender": "masculine",
       "adjective": "итальянский",
       "noun": "композитор",
-      "phraseRu": "Итальянский композитор",
+      "phraseRu": "итальянский композитор",
       "phraseEn": "Italian composer",
       "options": [
         "итальянский",
@@ -2560,7 +2560,7 @@
       "gender": "neuter",
       "adjective": "итальянское",
       "noun": "вино",
-      "phraseRu": "Итальянское вино",
+      "phraseRu": "итальянское вино",
       "phraseEn": "Italian wine",
       "options": [
         "итальянский",
@@ -2619,7 +2619,7 @@
       "gender": "masculine",
       "adjective": "китайский",
       "noun": "поэт",
-      "phraseRu": "Китайский поэт",
+      "phraseRu": "китайский поэт",
       "phraseEn": "Chinese poet",
       "options": [
         "китайский",
@@ -2657,7 +2657,7 @@
       "gender": "feminine",
       "adjective": "корейская",
       "noun": "музыка",
-      "phraseRu": "Корейская музыка",
+      "phraseRu": "корейская музыка",
       "phraseEn": "Korean music",
       "options": [
         "корейский",
@@ -2716,7 +2716,7 @@
       "gender": "feminine",
       "adjective": "немецкая",
       "noun": "актриса",
-      "phraseRu": "Немецкая актриса",
+      "phraseRu": "немецкая актриса",
       "phraseEn": "German actress",
       "options": [
         "немецкий",
@@ -2737,7 +2737,7 @@
       "adjective": "немецкий",
       "noun": "боевик",
       "phraseRu": "немецкий боевик",
-      "phraseEn": "a German action movie",
+      "phraseEn": "German action movie",
       "options": [
         "немецкий",
         "немецкяя",
@@ -2832,7 +2832,7 @@
       "gender": "masculine",
       "adjective": "французский",
       "noun": "художник",
-      "phraseRu": "Французский художник",
+      "phraseRu": "французский художник",
       "phraseEn": "French artist",
       "options": [
         "французский",
@@ -2870,7 +2870,7 @@
       "gender": "feminine",
       "adjective": "японская",
       "noun": "литература",
-      "phraseRu": "Японская литература",
+      "phraseRu": "японская литература",
       "phraseEn": "Japanese literature",
       "options": [
         "японский",
@@ -2909,7 +2909,7 @@
       "gender": "neuter",
       "adjective": "японское",
       "noun": "аниме",
-      "phraseRu": "Японское аниме",
+      "phraseRu": "японское аниме",
       "phraseEn": "Japanese anime",
       "options": [
         "японский",
@@ -2948,7 +2948,7 @@
       "gender": "feminine",
       "adjective": "русская",
       "noun": "литература",
-      "phraseRu": "Русская литература",
+      "phraseRu": "русская литература",
       "phraseEn": "Russian literature",
       "options": [
         "русский",
@@ -2987,7 +2987,7 @@
       "gender": "neuter",
       "adjective": "русское",
       "noun": "кино",
-      "phraseRu": "Русское кино",
+      "phraseRu": "русское кино",
       "phraseEn": "Russian cinema",
       "options": [
         "русский",
@@ -3022,12 +3022,12 @@
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "классический",
-      "lemmaEnglish": "classic",
+      "lemmaEnglish": "classical",
       "gender": "feminine",
       "adjective": "классическая",
       "noun": "музыка",
       "phraseRu": "классическая музыка",
-      "phraseEn": "German classical music",
+      "phraseEn": "classical music",
       "options": [
         "классический",
         "классическяя",
@@ -3042,12 +3042,12 @@
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "классический",
-      "lemmaEnglish": "classic",
+      "lemmaEnglish": "classical",
       "gender": "masculine",
       "adjective": "классический",
       "noun": "писатель",
-      "phraseRu": "Классический писатель",
-      "phraseEn": "a classic writer",
+      "phraseRu": "классический писатель",
+      "phraseEn": "classical writer",
       "options": [
         "классический",
         "классическяя",
@@ -3061,12 +3061,12 @@
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "классический",
-      "lemmaEnglish": "classic",
+      "lemmaEnglish": "classical",
       "gender": "plural",
       "adjective": "классические",
       "noun": "романы",
-      "phraseRu": "Классические романы",
-      "phraseEn": "classic novels",
+      "phraseRu": "классические романы",
+      "phraseEn": "classical novels",
       "options": [
         "классический",
         "классическяя",
@@ -3076,7 +3076,7 @@
       "correct": "классические"
     },
     {
-      "id": "nationality_interests-французский-feminine",
+      "id": "nationality_interests-французский-feminine-литература",
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "французский",
@@ -3096,7 +3096,7 @@
       "correct": "французская"
     },
     {
-      "id": "nationality_interests-французский-masculine",
+      "id": "nationality_interests-французский-masculine-поэт",
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "французский",
@@ -3104,7 +3104,7 @@
       "gender": "masculine",
       "adjective": "французский",
       "noun": "поэт",
-      "phraseRu": "Французский поэт",
+      "phraseRu": "французский поэт",
       "phraseEn": "French poet",
       "options": [
         "французский",
@@ -3123,7 +3123,7 @@
       "gender": "neuter",
       "adjective": "французское",
       "noun": "кино",
-      "phraseRu": "Французское кино",
+      "phraseRu": "французское кино",
       "phraseEn": "French cinema",
       "options": [
         "французский",
@@ -3135,7 +3135,7 @@
       "correct": "французское"
     },
     {
-      "id": "nationality_interests-французский-plural",
+      "id": "nationality_interests-французский-plural-романы",
       "setId": "nationality_interests",
       "setTitle": "Nationality & Interests",
       "lemma": "французский",
@@ -3158,12 +3158,12 @@
       "setId": "family_new",
       "setTitle": "Beginner's Russian: Family",
       "lemma": "двоюродный",
-      "lemmaEnglish": "brother/sister",
+      "lemmaEnglish": "cousin",
       "gender": "feminine",
       "adjective": "двоюродная",
       "noun": "сестра",
       "phraseRu": "двоюродная сестра",
-      "phraseEn": "cousin sister",
+      "phraseEn": "female cousin",
       "options": [
         "двоюродный",
         "двоюродная"
@@ -3175,12 +3175,12 @@
       "setId": "family_new",
       "setTitle": "Beginner's Russian: Family",
       "lemma": "двоюродный",
-      "lemmaEnglish": "brother/sister",
+      "lemmaEnglish": "cousin",
       "gender": "masculine",
       "adjective": "двоюродный",
       "noun": "брат",
       "phraseRu": "двоюродный брат",
-      "phraseEn": "cousin brother",
+      "phraseEn": "male cousin",
       "options": [
         "двоюродный",
         "двоюродная"
@@ -3825,5 +3825,6 @@
       ],
       "correct": "семейная"
     }
-  ]
+  ],
+  "spellingNote": "After г, к, х, ж, ш, ч, or щ, write и instead of ы: хороший → хорошие, русский → русские, лёгкий. Feminine stays -ая (хорошая, русская), not -яя. A true soft stem is синий / синяя / синее / синие."
 }

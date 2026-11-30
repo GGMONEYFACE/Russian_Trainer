@@ -35,8 +35,8 @@ export default function ReferencePage() {
                 </tr>
               </thead>
               <tbody>
-                {set.nominative.map((group) => (
-                  <tr key={group.lemma}>
+                {set.nominative.map((group, index) => (
+                  <tr key={`${set.id}-${index}-${group.lemma}`}>
                     <td className="lemma">
                       {group.lemma}
                       <div className="muted">{group.english}</div>
@@ -63,6 +63,13 @@ export default function ReferencePage() {
           </div>
         </section>
       ))}
+
+      {data.spellingNote ? (
+        <section className="reference-block">
+          <h2>Spelling rule</h2>
+          <p className="section__lede">{data.spellingNote}</p>
+        </section>
+      ) : null}
 
       <section className="reference-block">
         <h2>Case endings</h2>

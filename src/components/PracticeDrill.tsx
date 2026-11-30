@@ -4,10 +4,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { finishLevelRound, recordAttempt } from "@/app/actions/progress";
-import type { Gender, PracticeItem } from "@/lib/types";
+import { adjectiveEndingTiles } from "@/data/morphemes";
+import { EndingChart } from "@/components/EndingChart";
+import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
+import { MarkedPhrase } from "@/components/MarkedPhrase";
+import { answerFromField, RussianField } from "@/components/RussianField";
+import type { Gender, Level1Data, PracticeItem } from "@/lib/types";
+import { explainAgreement, explainNoun } from "@/lib/explain";
 import {
   adjectiveEnding,
   adjectiveStem,
+  buildPracticeQueue,
   filterPractice,
   normalizeEnding,
   shuffle,
@@ -17,6 +24,7 @@ import {
   recordAnswer,
   type ProgressState,
 } from "@/lib/progress";
+import { judgeAnswer } from "@/lib/russian";
 
 type Mode = "agree" | "ending" | "gender";
 
@@ -34,6 +42,7 @@ type Props = {
   initialSetId?: string;
   lockSet?: boolean;
   signedIn?: boolean;
+  chart?: Pick<Level1Data, "endings" | "genderLabels" | "spellingNote">;
 };
 
 export function PracticeDrill({
@@ -43,10 +52,16 @@ export function PracticeDrill({
   initialSetId = "all",
   lockSet = false,
   signedIn = false,
+  chart,
 }: Props) {
+  const { settings, update } = useDrillSettings();
   const [mode, setMode] = useState<Mode>("ending");
   const [setId, setSetId] = useState(initialSetId);
-  const [queue, setQueue] = useState<PracticeItem[]>([]);
+  // Deterministic first paint so the server HTML already has a card.
+  // An empty queue used to render "No items match this filter" before effects ran.
+  const [queue, setQueue] = useState<PracticeItem[]>(() =>
+    buildPracticeQueue(filterPractice(items, { setId: initialSetId }), false),
+  );
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);
   const [endingAnswer, setEndingAnswer] = useState("");
@@ -55,6 +70,8 @@ export function PracticeDrill({
   const [sessionTotal, setSessionTotal] = useState(0);
   const [roundResults, setRoundResults] = useState<RoundResult[]>([]);
   const [assignmentNote, setAssignmentNote] = useState("");
+  const [hintUsed, setHintUsed] = useState(false);
+  const [warning, setWarning] = useState("");
   const nextButtonRef = useRef<HTMLButtonElement>(null);
   const answerInputRef = useRef<HTMLInputElement>(null);
   const roundGeneration = useRef(0);
@@ -64,30 +81,35 @@ export function PracticeDrill({
     [items, setId],
   );
 
-  function startSession() {
+  function startSession(nextPool = pool) {
     roundGeneration.current += 1;
     setAssignmentNote("");
-    setQueue(shuffle(pool).slice(0, Math.min(12, pool.length)));
+    setRoundResults([]);
+    setQueue(buildPracticeQueue(nextPool, true));
     setIndex(0);
     setSelected(null);
     setEndingAnswer("");
     setSessionCorrect(0);
     setSessionTotal(0);
+    setHintUsed(false);
+    setWarning("");
   }
+
+  function changeSet(nextSetId: string) {
+    setSetId(nextSetId);
+    startSession(filterPractice(items, { setId: nextSetId }));
+  }
+
+  useEffect(() => {
+    setProgress(loadProgress());
+  }, []);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
-    setProgress(loadProgress());
-    setRoundResults([]);
-    startSession();
+    // Shuffle after mount. The first paint stays deterministic so hydration matches.
+    startSession(filterPractice(items, { setId: initialSetId }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    setRoundResults([]);
-    startSession();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setId, pool.length]);
   /* eslint-enable react-hooks/set-state-in-effect */
 
   const current = queue[index];
@@ -133,30 +155,27 @@ export function PracticeDrill({
 
   async function onChoose(value: string) {
     if (!current || selected) return;
-    const correct =
-      mode === "agree"
-        ? value === current.correct
-        : mode === "ending"
-          ? value === adjectiveEnding(current.adjective)
-          : value === current.gender;
     const expected =
       mode === "gender"
         ? current.gender
         : mode === "ending"
           ? adjectiveEnding(current.adjective)
           : current.correct;
+    const judged = judgeAnswer(value, expected, settings);
+    const correct = judged.correct;
+    const detailBase =
+      mode === "gender"
+        ? "Identify the noun gender"
+        : mode === "ending"
+          ? "Adjective ending"
+          : "Choose the adjective";
     if (signedIn) {
       try {
         await recordAttempt({
           questionKey: `level1:${current.id}:${mode}`,
           practiceId: `level1:${current.setId}`,
           prompt: `${current.phraseRu} — ${current.phraseEn}`,
-          detail:
-            mode === "gender"
-              ? "Identify the noun gender"
-              : mode === "ending"
-                ? "Adjective ending"
-                : "Choose the adjective",
+          detail: hintUsed ? `${detailBase} · hint` : detailBase,
           expected,
           given: value,
           correct,
@@ -166,6 +185,7 @@ export function PracticeDrill({
       }
     }
     setSelected(value);
+    setWarning(judged.warning);
     setRoundResults((results) => [
       ...results,
       { item: current, mode, answer: value, correct },
@@ -180,7 +200,7 @@ export function PracticeDrill({
   function onEndingSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!endingAnswer.trim()) return;
-    onChoose(normalizeEnding(endingAnswer));
+    onChoose(normalizeEnding(answerFromField(endingAnswer, settings.transliterate)));
   }
 
   function next() {
@@ -193,12 +213,27 @@ export function PracticeDrill({
     setMode("ending");
     setSelected(null);
     setEndingAnswer("");
+    setHintUsed(false);
+    setWarning("");
   }
 
   if (!current) {
     return (
       <div className="drill empty-drill">
         <p>No items match this filter. Try another set.</p>
+        {!lockSet ? (
+          <label className="field">
+            <span>Set</span>
+            <select value={setId} onChange={(e) => changeSet(e.target.value)}>
+              <option value="all">All Level 1 sets</option>
+              {setOptions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
     );
   }
@@ -287,13 +322,19 @@ export function PracticeDrill({
     );
   }
 
-  const isCorrect =
-    selected !== null &&
-    (mode === "agree"
-      ? selected === current.correct
+  const expectedAnswer =
+    mode === "gender"
+      ? current.gender
       : mode === "ending"
-        ? selected === adjectiveEnding(current.adjective)
-        : selected === current.gender);
+        ? adjectiveEnding(current.adjective)
+        : current.correct;
+  const isCorrect = selected !== null && judgeAnswer(selected, expectedAnswer, settings).correct;
+  const ruleText =
+    selected && !isCorrect
+      ? mode === "gender"
+        ? explainNoun(current)
+        : explainAgreement(current, mode === "ending" ? selected : adjectiveEnding(selected))
+      : "";
 
   return (
     <div className="drill">
@@ -310,7 +351,7 @@ export function PracticeDrill({
         ) : (
           <label className="field">
             <span>Set</span>
-            <select value={setId} onChange={(e) => setSetId(e.target.value)}>
+            <select value={setId} onChange={(e) => changeSet(e.target.value)}>
               <option value="all">All Level 1 sets</option>
               {setOptions.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -341,6 +382,7 @@ export function PracticeDrill({
           </select>
         </label>
       </div>
+      <DrillOptions settings={settings} onChange={update} />
 
       <div className="drill__stats">
         <span>
@@ -374,7 +416,7 @@ export function PracticeDrill({
               Use <strong>{current.lemma}</strong> ({current.lemmaEnglish}) so
               it agrees with the noun.
             </p>
-            <p className="prompt__en">{current.phraseEn}</p>
+            {settings.showGloss ? <p className="prompt__en">{current.phraseEn}</p> : null}
           </>
         ) : mode === "ending" ? (
           <>
@@ -383,9 +425,11 @@ export function PracticeDrill({
               <span className="prompt__ending">__</span> {current.noun}
             </h2>
             <p className="prompt__sub">
-              Type the adjective ending (for example: ой).
+              {settings.quickMode
+                ? "Tap an ending."
+                : "Type the adjective ending (for example: ой)."}
             </p>
-            <p className="prompt__en">{current.phraseEn}</p>
+            {settings.showGloss ? <p className="prompt__en">{current.phraseEn}</p> : null}
           </>
         ) : (
           <>
@@ -394,34 +438,58 @@ export function PracticeDrill({
               What gender / number is this noun?
             </p>
             <p className="prompt__en">
-              Hint phrase: {current.phraseRu} — {current.phraseEn}
+              Hint phrase: {current.phraseRu}
+              {settings.showGloss ? ` — ${current.phraseEn}` : ""}
             </p>
           </>
         )}
       </div>
 
-      {mode === "ending" ? (
-        <form className="ending-answer" onSubmit={onEndingSubmit}>
-          <label htmlFor="ending-input">Adjective ending</label>
-          <div className="ending-answer__controls">
-            <input
-              ref={answerInputRef}
-              id="ending-input"
-              type="text"
-              value={endingAnswer}
-              onChange={(event) => setEndingAnswer(event.target.value)}
-              placeholder="ой"
-              autoComplete="off"
-              disabled={Boolean(selected)}
-            />
+      {chart ? (
+        <details
+          className="hint-drawer"
+          onToggle={(event) => {
+            if (event.currentTarget.open) setHintUsed(true);
+          }}
+        >
+          <summary>Ending chart</summary>
+          <EndingChart data={chart} />
+        </details>
+      ) : null}
+
+      {mode === "ending" && settings.quickMode ? (
+        <div className="ending-tiles" role="group" aria-label="Adjective endings">
+          {adjectiveEndingTiles.map((ending) => (
             <button
-              type="submit"
-              className="btn btn--primary"
-              disabled={Boolean(selected) || !endingAnswer.trim()}
+              key={ending}
+              type="button"
+              className="ending-tile"
+              disabled={Boolean(selected)}
+              onClick={() => onChoose(ending)}
             >
-              Check
+              {ending}
             </button>
-          </div>
+          ))}
+        </div>
+      ) : mode === "ending" ? (
+        <form className="ending-answer" onSubmit={onEndingSubmit}>
+          <RussianField
+            id="ending-input"
+            label="Adjective ending"
+            value={endingAnswer}
+            onChange={setEndingAnswer}
+            placeholder="ой"
+            disabled={Boolean(selected)}
+            transliterate={settings.transliterate}
+            inputRef={answerInputRef}
+          />
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={Boolean(selected) || !endingAnswer.trim()}
+          >
+            Check
+          </button>
         </form>
       ) : (
         <div className="choices" role="group" aria-label="Answers">
@@ -455,12 +523,15 @@ export function PracticeDrill({
 
       {selected && (
         <div className={`feedback ${isCorrect ? "is-good" : "is-bad"}`}>
-          <p>
-            {isCorrect ? "Верно!" : "Не совсем."}{" "}
-            <span>
-              {current.phraseRu} — {current.phraseEn}
-            </span>
-          </p>
+          <div>
+            <p>
+              {isCorrect ? "Верно!" : "Не совсем."}{" "}
+              <MarkedPhrase phrase={current.phraseRu} />
+              {settings.showGloss ? <span> — {current.phraseEn}</span> : null}
+            </p>
+            {warning ? <p className="rule-explain">{warning}</p> : null}
+            {ruleText ? <p className="rule-explain">{ruleText}</p> : null}
+          </div>
           <button
             ref={nextButtonRef}
             type="button"

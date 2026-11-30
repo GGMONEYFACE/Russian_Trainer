@@ -1,5 +1,10 @@
 import type { Gender, PracticeItem } from "./types";
 
+export function buildPracticeQueue<T>(items: T[], randomize: boolean, limit = 12): T[] {
+  const source = randomize ? shuffle(items) : [...items];
+  return source.slice(0, Math.min(limit, source.length));
+}
+
 export function shuffle<T>(items: T[]): T[] {
   const arr = [...items];
   for (let i = arr.length - 1; i > 0; i -= 1) {

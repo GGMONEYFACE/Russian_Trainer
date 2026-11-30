@@ -44,7 +44,10 @@ async function CaseBody({
     <div className="shell">
       <header className="page-hero">
         <h1>Practice · Case endings</h1>
-        <p>Build your own reference charts for adjective and noun endings by gender.</p>
+        <p>
+          Fill in adjective and noun endings for all six cases. A slash means any
+          one of those endings is accepted.
+        </p>
       </header>
       <CaseEndingPractice
         key={`${params.assignment ?? "free"}-${initialCase}-${lockCase ? "locked" : "open"}`}
