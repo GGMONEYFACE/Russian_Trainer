@@ -1352,6 +1352,20 @@ a.path-item,
   margin: 0.6rem 0 0;
 }
 
+.micro-drill__result.is-good {
+  color: #b7ebc6;
+}
+
+.micro-drill__result.is-bad {
+  color: #ffd0c8;
+}
+
+.micro-drill .btn.is-armed,
+.micro-drill .ending-tile.is-selected {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+
 @media (max-width: 860px) {
   .mobile-nav-details {
     display: block;

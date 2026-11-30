@@ -48,7 +48,7 @@ async function GenitiveBody({
           are usually nominative plural (две новые книги), and masculine or
           neuter adjectives are genitive plural (два новых стола).{" "}
           <strong>5+ / много / нет</strong> take genitive plural. Type the full
-          phrase each time. {pluraliaTantumNote}.
+          phrase each time. {pluraliaTantumNote}
         </p>
         <p>
           Need the ending charts first?{" "}

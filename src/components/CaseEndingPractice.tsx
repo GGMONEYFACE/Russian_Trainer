@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { recordCaseRound } from "@/app/actions/progress";
 import { rememberMiss } from "@/lib/misses";
 import { recordDrill } from "@/lib/progress";
 import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
-import type { DrillSettings } from "@/lib/drillSettings";
-import { explainCaseMiss } from "@/lib/explain";
-import { judgeAnswer } from "@/lib/russian";
+import { gradeAnswer } from "@/lib/gradeAnswer";
+import { signInLine } from "@/lib/learnerCopy";
 import {
   cases,
   caseOrder,
@@ -62,37 +62,6 @@ function insertIntoFocusedInput(letter: string) {
   input.setSelectionRange(cursor, cursor);
 }
 
-function normalizeAnswer(value: string) {
-  return value.trim().toLowerCase().replace(/^-/, "");
-}
-
-function enteredEndings(value: string) {
-  return value
-    .split("/")
-    .map(normalizeAnswer)
-    .filter(Boolean);
-}
-
-function matchesEnding(value: string, answers: string[], settings: DrillSettings) {
-  const enteredAnswers = enteredEndings(value);
-  return (
-    enteredAnswers.length > 0 &&
-    enteredAnswers.every((entered) =>
-      answers.some((answer) => judgeAnswer(entered, answer || "—", settings).correct),
-    )
-  );
-}
-
-function endingWarning(value: string, answers: string[], settings: DrillSettings) {
-  for (const entered of enteredEndings(value)) {
-    for (const answer of answers) {
-      const warning = judgeAnswer(entered, answer || "—", settings).warning;
-      if (warning) return warning;
-    }
-  }
-  return "";
-}
-
 function choicesFor(answers: string[]) {
   return [...new Set([...answers.map((answer) => answer || "—"), ...endingChoices])];
 }
@@ -119,25 +88,20 @@ export function CaseEndingPractice({
   const answerKey = (caseKey: CaseKey, gender: Gender, field: EndingField) =>
     `${caseKey}-${gender}-${field}`;
 
+  function gradeCell(caseKey: CaseKey, gender: Gender, field: EndingField, value: string) {
+    return gradeAnswer({
+      questionId: `case:${caseKey}:${gender}:${field}`,
+      submitted: value,
+      settings,
+    });
+  }
+
   function scoreFor(caseKey: CaseKey) {
-    const definition = cases[caseKey];
     return genders.reduce(
       (count, gender) =>
         count +
-        Number(
-          matchesEnding(
-            answers[answerKey(caseKey, gender, "adjective")] ?? "",
-            definition.answers[gender].adjective,
-            settings,
-          ),
-        ) +
-        Number(
-          matchesEnding(
-            answers[answerKey(caseKey, gender, "noun")] ?? "",
-            definition.answers[gender].noun,
-            settings,
-          ),
-        ),
+        Number(gradeCell(caseKey, gender, "adjective", answers[answerKey(caseKey, gender, "adjective")] ?? "")?.correct) +
+        Number(gradeCell(caseKey, gender, "noun", answers[answerKey(caseKey, gender, "noun")] ?? "")?.correct),
       0,
     );
   }
@@ -153,15 +117,16 @@ export function CaseEndingPractice({
     const cells = genders.flatMap((gender) =>
       (["adjective", "noun"] as EndingField[]).map((field) => {
         const value = answers[answerKey(caseKey, gender, field)] ?? "";
-        const expected = definition.answers[gender][field];
+        const graded = gradeCell(caseKey, gender, field, value);
         return {
           questionKey: `case:${caseKey}:${gender}:${field}`,
           practiceId: `case-endings:${caseKey}`,
           prompt: `${definition.label}: ${gender} ${field}`,
           detail: hintUsed ? `${gender} ${field} · hint` : `${gender} ${field}`,
-          expected: expected.map((ending) => ending || "—").join(" / "),
+          expected: graded?.accepted.join(" / ") ?? "",
           given: value,
-          correct: matchesEnding(value, expected, settings),
+          correct: graded?.correct ?? false,
+          settings,
         };
       }),
     );
@@ -247,7 +212,10 @@ export function CaseEndingPractice({
       </div>
       {assignmentTitle ? <p className="prompt__eyebrow">Assigned · {assignmentTitle}</p> : null}
       {!signedIn ? (
-        <p className="muted">Sign in to keep missed endings on your profile.</p>
+        <p className="muted">
+          <Link href="/login?next=/practice/case-endings">Sign in</Link>
+          {signInLine.slice("Sign in".length)}
+        </p>
       ) : null}
       {note ? <p className="form-success">{note}</p> : null}
 
@@ -323,8 +291,9 @@ export function CaseEndingPractice({
                       const key = answerKey(caseKey, gender, field);
                       const value = answers[key] ?? "";
                       const expectedEndings = definition.answers[gender][field];
-                      const correct = matchesEnding(value, expectedEndings, settings);
-                      const warning = isChecked ? endingWarning(value, expectedEndings, settings) : "";
+                      const graded = isChecked ? gradeCell(caseKey, gender, field, value) : null;
+                      const correct = graded?.correct ?? false;
+                      const warning = graded?.warning ?? "";
                       return (
                         <td key={field}>
                           {multipleChoice ? (
@@ -373,7 +342,7 @@ export function CaseEndingPractice({
                             <small className="case-answer__expected">
                               Expected:{" "}
                               {expectedEndings.map((ending) => ending || "—").join(" / ")}
-                              . {explainCaseMiss(caseKey, gender, field, value)}
+                              . {graded?.explanation}
                             </small>
                           )}
                           {warning ? <small className="rule-explain">{warning}</small> : null}

@@ -100,12 +100,20 @@ export function splitPhrase(phrase: string): StemEnding[] {
   return phrase.split(/\s+/).filter(Boolean).map(splitStemEnding);
 }
 
-/** Blank the endings of an answer phrase. Returns null when a word has no separable ending. */
+export const quickPhraseFallback = "This phrase can't be split into endings. Type the full phrase.";
+
+/** Blank the endings of an answer phrase. A word with no suffix is a zero ending (—). */
 export function quickPhrase(answer: string, lead: string): { lead: string; words: StemEnding[] } | null {
   const rest = answer.startsWith(`${lead} `) ? answer.slice(lead.length).trim() : answer;
   const words = rest.split(/\s+/).filter(Boolean);
-  const split = words.map(splitStemEnding);
-  if (split.some((part) => !part.ending)) return null;
-  return { lead, words: split };
+  if (words.length === 0) return null;
+  const split = words.map((word) => {
+    const part = splitStemEnding(word);
+    if (part.ending) return part;
+    if (word.length < 2) return null;
+    return { stem: word, ending: "—" };
+  });
+  if (split.some((part) => !part)) return null;
+  return { lead, words: split as StemEnding[] };
 }
 

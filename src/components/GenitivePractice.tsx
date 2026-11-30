@@ -15,10 +15,12 @@ import {
 } from "@/data/genitiveQuantities";
 import { phraseEndingTiles } from "@/data/morphemes";
 import { explainGenitiveParts } from "@/lib/explain";
+import { gradeAnswer } from "@/lib/gradeAnswer";
+import { signInLine } from "@/lib/learnerCopy";
 import { shuffle } from "@/lib/practice";
 import { rememberMiss } from "@/lib/misses";
 import { recordDrill } from "@/lib/progress";
-import { judgeAny, quickPhrase } from "@/lib/russian";
+import { quickPhrase, quickPhraseFallback } from "@/lib/russian";
 
 type RoundResult = {
   item: GenitivePracticeItem;
@@ -145,7 +147,13 @@ export function GenitivePractice({
   async function grade(givenRaw: string) {
     if (!current || checked || !givenRaw.trim()) return;
     const given = answerFromField(givenRaw, settings.transliterate);
-    const judged = judgeAny(given, current.accepted, settings);
+    const graded = gradeAnswer({
+      questionId: `genitive-case:${current.id}`,
+      submitted: given,
+      settings,
+    });
+    if (!graded) return;
+    const judged = graded;
     if (!signedIn && !judged.correct) {
       rememberMiss({
         questionKey: `genitive-case:${current.id}`,
@@ -163,9 +171,10 @@ export function GenitivePractice({
           practiceId: "genitive-case",
           prompt: `${current.cueLabel} + ${current.adjectiveLemma} + ${current.nounNominative}`,
           detail: hintUsed ? `${current.kind} · hint` : current.kind,
-          expected: current.accepted.join(" / "),
+          expected: graded.accepted.join(" / "),
           given,
-          correct: judged.correct,
+          correct: graded.correct,
+          settings,
         });
       } catch {
         // Local scoring still counts if saving fails.
@@ -281,7 +290,11 @@ export function GenitivePractice({
     );
   }
 
-  const isCorrect = checked && !revealed && judgeAny(answer, current.accepted, settings).correct;
+  const isCorrect =
+    checked &&
+    !revealed &&
+    (gradeAnswer({ questionId: `genitive-case:${current.id}`, submitted: answer, settings })?.correct ??
+      false);
   const blanks = settings.quickMode ? quickPhrase(current.answer, current.lead) : null;
   const tileBank = [...new Set(phraseEndingTiles)];
   const rule = quantityRules.find((item) => item.kind === current.kind);
@@ -345,8 +358,8 @@ export function GenitivePractice({
         </span>
         {!signedIn && (
           <span>
-            <Link href="/login?next=/practice/genitive">Sign in</Link> to keep missed
-            questions on your profile.
+            <Link href="/login?next=/practice/genitive">Sign in</Link>
+            {signInLine.slice("Sign in".length)}
           </span>
         )}
       </div>
@@ -390,6 +403,7 @@ export function GenitivePractice({
         </ul>
       </details>
 
+      {settings.quickMode && !blanks ? <p className="muted">{quickPhraseFallback}</p> : null}
       {blanks ? (
         <div className="quick-phrase">
           <p className="prompt__main">
@@ -398,7 +412,7 @@ export function GenitivePractice({
               <span key={`${word.stem}-${index}`}>
                 {word.stem}
                 <span className="prompt__ending">
-                  {tilePicks[index] && tilePicks[index] !== "—" ? tilePicks[index] : "__"}
+                  {tilePicks[index] ? (tilePicks[index] === "—" ? "∅" : tilePicks[index]) : "__"}
                 </span>{" "}
               </span>
             ))}

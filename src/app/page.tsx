@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroMicroDrill } from "@/components/HeroMicroDrill";
+import { signInLine } from "@/lib/learnerCopy";
 
 export default function Home() {
   return (
@@ -17,9 +18,7 @@ export default function Home() {
             the phrase.
           </p>
           <HeroMicroDrill />
-          <p className="hero__account">
-            Sign in to save misses, keep progress, and sync them across devices.
-          </p>
+          <p className="hero__account">{signInLine}</p>
           <div className="cta-row">
             <Link href="/practice/gender" className="btn btn--primary">
               Start Level 1 practice

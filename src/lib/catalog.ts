@@ -1,4 +1,4 @@
-import level1 from "@/data/level1.json";
+import level1 from "@/data/level1.json" with { type: "json" };
 import { caseOrder, cases, type CaseKey } from "@/data/caseEndings";
 import type { Level1Data } from "@/lib/types";
 

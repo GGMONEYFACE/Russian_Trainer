@@ -1,4 +1,6 @@
-import { caseKeys, isCaseKey, isLevel1Set, practiceTitle } from "@/lib/catalog";
+import { authoritativeAttempt, prepareCaseRound, type AttemptDraft } from "@/lib/attemptGrade";
+import { caseKeys, isLevel1Set, practiceTitle } from "@/lib/catalog";
+import { scoreLatestCaseChecks, scoreLatestRound } from "@/lib/rounds";
 import { createClient } from "@/lib/supabase/server";
 
 export type Role = "student" | "instructor";
@@ -59,15 +61,7 @@ export type ClassroomDetail = {
   assignments: AssignmentRoster[];
 };
 
-export type AttemptInput = {
-  questionKey: string;
-  practiceId: string;
-  prompt: string;
-  detail: string;
-  expected: string;
-  given: string;
-  correct: boolean;
-};
+export type AttemptInput = AttemptDraft;
 
 export type ProgressResult = {
   ok: boolean;
@@ -138,10 +132,6 @@ export function emailLooksValid(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-function clip(value: string, max: number) {
-  return value.trim().slice(0, max);
-}
-
 function knownError(error: { message: string } | null, fallback: string) {
   if (!error) return fallback;
   return knownErrors.find((item) => error.message.includes(item)) ?? fallback;
@@ -160,32 +150,6 @@ function practiceMatches(attemptPracticeId: string, assignmentPracticeId: string
   return attemptPracticeId === assignmentPracticeId;
 }
 
-function sanitizeAttempt(input: AttemptInput): AttemptInput | null {
-  const practiceId = clip(input.practiceId, 80);
-  const questionKey = clip(input.questionKey, 180);
-  const setMatch = /^level1:([a-z0-9_]+)$/.exec(practiceId);
-  const levelKey = /^level1:(.+):(agree|ending|gender|mistake)$/.exec(questionKey);
-  const casePractice = /^case-endings:([a-z]+)$/.exec(practiceId);
-  const caseQuestion = /^case:([a-z]+):(masculine|feminine|neuter|plural):(adjective|noun)$/.exec(questionKey);
-  const genitiveOk =
-    practiceId === "genitive-case" && /^genitive-case:[a-z0-9_+:\-]+$/i.test(questionKey);
-  const levelOk = Boolean(
-    setMatch && levelKey && isLevel1Set(setMatch[1]) && levelKey[1].startsWith(`${setMatch[1]}-`),
-  );
-  const caseOk = Boolean(
-    casePractice && caseQuestion && casePractice[1] === caseQuestion[1] && isCaseKey(casePractice[1]),
-  );
-  if (!levelOk && !caseOk && !genitiveOk) return null;
-  return {
-    questionKey,
-    practiceId,
-    prompt: clip(input.prompt, 400),
-    detail: clip(input.detail, 80),
-    expected: clip(input.expected, 200),
-    given: clip(input.given, 200),
-    correct: Boolean(input.correct),
-  };
-}
 
 function groupMisses(rows: AttemptRow[]) {
   const grouped = new Map<string, MissedQuestion & { userId: string; lastWrongAt: string }>();
@@ -504,7 +468,7 @@ export async function missedQuestions(userId: string): Promise<MissedQuestion[]>
 }
 
 export async function saveAttempt(userId: string, input: AttemptInput): Promise<ProgressResult> {
-  const clean = sanitizeAttempt(input);
+  const clean = authoritativeAttempt(input);
   if (!clean) return { ok: false, message: "ignored" };
   const supabase = await asUser(userId);
   if (!supabase) return { ok: false, message: "" };
@@ -556,13 +520,13 @@ export async function finishGenitiveRound(userId: string, total: number): Promis
       .eq("practice_id", "genitive-case")
       .gte("created_at", since)
       .limit(2500);
-    const matching = rows ?? [];
-    if (matching.length < total) {
+    const matching = (rows ?? []).slice().sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const scored = scoreLatestRound(matching, total);
+    if (!scored) {
       pending += 1;
       continue;
     }
-    const correct = matching.slice(-total).filter((attempt) => attempt.correct).length;
-    const status = await saveCompletion(assignment.id, userId, correct, total);
+    const status = await saveCompletion(assignment.id, userId, scored.correct, scored.total);
     if (status === "created") created += 1;
     else updated += 1;
   }
@@ -607,13 +571,15 @@ export async function finishLevelRound(userId: string, setId: string, total: num
       .eq("user_id", userId)
       .gte("created_at", since)
       .limit(2500);
-    const matching = (rows ?? []).filter((attempt) => practiceMatches(attempt.practice_id, assignment.practiceId));
-    if (matching.length < total) {
+    const matching = (rows ?? [])
+      .filter((attempt) => practiceMatches(attempt.practice_id, assignment.practiceId))
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const scored = scoreLatestRound(matching, total);
+    if (!scored) {
       pending += 1;
       continue;
     }
-    const correct = matching.filter((attempt) => attempt.correct).length;
-    const status = await saveCompletion(assignment.id, userId, correct, matching.length);
+    const status = await saveCompletion(assignment.id, userId, scored.correct, scored.total);
     if (status === "created") created += 1;
     else updated += 1;
   }
@@ -628,12 +594,9 @@ export async function saveCaseRound(
   caseKey: string,
   cells: AttemptInput[],
 ): Promise<ProgressResult> {
-  if (!isCaseKey(caseKey) || cells.length !== 6) return { ok: false, message: "" };
-  const cleanCells = cells.map((cell) => sanitizeAttempt(cell));
-  if (cleanCells.some((cell) => !cell || !cell.questionKey.startsWith(`case:${caseKey}:`))) {
-    return { ok: false, message: "" };
-  }
-  const ready = cleanCells as AttemptInput[];
+  const prepared = prepareCaseRound(caseKey, cells);
+  if (!prepared.ok) return prepared;
+  const ready = prepared.cells;
   const supabase = await asUser(userId);
   if (!supabase) return { ok: false, message: "" };
   const createdAt = new Date().toISOString();
@@ -686,16 +649,19 @@ export async function saveCaseRound(
       .gte("created_at", since)
       .order("created_at", { ascending: true })
     .limit(2500);
-    const latest = new Map<string, { score: number; total: number }>();
-    for (const check of checks ?? []) latest.set(check.case_key, { score: check.score, total: check.total });
-    const keys = caseKeys();
-    if (keys.some((key) => !latest.has(key))) {
+    const scored = scoreLatestCaseChecks(
+      (checks ?? []).map((check) => ({
+        caseKey: check.case_key,
+        score: check.score,
+        total: check.total,
+      })),
+      caseKeys(),
+    );
+    if (!scored) {
       waiting += 1;
       continue;
     }
-    const scoreSum = keys.reduce((sum, key) => sum + (latest.get(key)?.score ?? 0), 0);
-    const totalSum = keys.reduce((sum, key) => sum + (latest.get(key)?.total ?? 0), 0);
-    const status = await saveCompletion(assignment.id, userId, scoreSum, totalSum);
+    const status = await saveCompletion(assignment.id, userId, scored.correct, scored.total);
     if (status === "created") created += 1;
     else updated += 1;
   }

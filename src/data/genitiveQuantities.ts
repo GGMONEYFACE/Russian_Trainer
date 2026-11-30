@@ -120,7 +120,8 @@ export const genitivePluralColumns = [
   { key: "e", label: "-е" },
 ] as const;
 
-export const pluraliaTantumNote = "с 2–4 use двое ножниц — coming later";
+export const pluraliaTantumNote =
+  "Plural-only nouns like ножницы don't combine with два/три/четыре. Use две пары ножниц (two pairs of scissors) or, in speech, collective двое ножниц. That drill is coming later.";
 
 export const genitivePluralNotes = [
   "Common patterns, not universal rules. Some familiar words take a zero ending: окон (окно), недель (неделя), мест (место).",

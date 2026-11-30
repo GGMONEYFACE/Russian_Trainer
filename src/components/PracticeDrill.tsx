@@ -10,14 +10,14 @@ import { DrillOptions, useDrillSettings } from "@/components/DrillOptions";
 import { MarkedPhrase } from "@/components/MarkedPhrase";
 import { answerFromField, RussianField } from "@/components/RussianField";
 import type { Gender, Level1Data, PracticeItem } from "@/lib/types";
-import { explainAgreement, explainNoun } from "@/lib/explain";
+import { gradeAnswer } from "@/lib/gradeAnswer";
+import { signInLine } from "@/lib/learnerCopy";
 import {
   adjectiveEnding,
   adjectiveStem,
   buildChoiceOptions,
   buildPracticeQueue,
   filterPractice,
-  mistakeAnswers,
   mistakenAdjective,
   normalizeEnding,
   shuffle,
@@ -29,16 +29,8 @@ import {
   recordDrill,
   type ProgressState,
 } from "@/lib/progress";
-import { judgeAny } from "@/lib/russian";
 
 type Mode = "agree" | "ending" | "gender" | "mistake";
-
-function acceptedFor(mode: Mode, item: PracticeItem): string[] {
-  if (mode === "gender") return [item.gender];
-  if (mode === "agree") return [item.correct];
-  if (mode === "mistake") return mistakeAnswers(item.adjective);
-  return [adjectiveEnding(item.adjective)];
-}
 
 type RoundResult = {
   item: PracticeItem;
@@ -112,11 +104,10 @@ export function PracticeDrill({
     startSession(filterPractice(items, { setId: nextSetId }));
   }
 
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     setProgress(loadProgress());
   }, []);
-
-  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     // Shuffle after mount. The first paint stays deterministic so hydration matches.
     startSession(filterPractice(items, { setId: initialSetId }));
@@ -169,10 +160,11 @@ export function PracticeDrill({
 
   async function onChoose(value: string) {
     if (!current || selected) return;
-    const accepted = acceptedFor(mode, current);
-    const judged = judgeAny(value, accepted, settings);
-    const expected = accepted.join(" / ");
-    const correct = judged.correct;
+    const questionKey = `level1:${current.id}:${mode}`;
+    const graded = gradeAnswer({ questionId: questionKey, submitted: value, settings });
+    if (!graded) return;
+    const expected = graded.accepted.join(" / ");
+    const correct = graded.correct;
     const detailBase =
       mode === "gender"
         ? "Identify the noun gender"
@@ -183,7 +175,7 @@ export function PracticeDrill({
             : "Choose the adjective";
     if (!signedIn && !correct) {
       rememberMiss({
-        questionKey: `level1:${current.id}:${mode}`,
+        questionKey,
         practiceId: `level1:${current.setId}`,
         prompt: `${current.phraseRu} — ${current.phraseEn}`,
         detail: detailBase,
@@ -194,20 +186,21 @@ export function PracticeDrill({
     if (signedIn) {
       try {
         await recordAttempt({
-          questionKey: `level1:${current.id}:${mode}`,
+          questionKey,
           practiceId: `level1:${current.setId}`,
           prompt: `${current.phraseRu} — ${current.phraseEn}`,
           detail: hintUsed ? `${detailBase} · hint` : detailBase,
           expected,
           given: value,
           correct,
+          settings,
         });
       } catch {
         // The question still counts locally if saving fails.
       }
     }
     setSelected(value);
-    setWarning(judged.warning);
+    setWarning(graded.warning);
     setRoundResults((results) => [
       ...results,
       { item: current, mode, answer: value, correct },
@@ -345,13 +338,12 @@ export function PracticeDrill({
     );
   }
 
-  const isCorrect = selected !== null && judgeAny(selected, acceptedFor(mode, current), settings).correct;
-  const ruleText =
-    selected && !isCorrect
-      ? mode === "gender"
-        ? explainNoun(current)
-        : explainAgreement(current, mode === "ending" ? selected : adjectiveEnding(selected))
-      : "";
+  const graded =
+    current && selected !== null
+      ? gradeAnswer({ questionId: `level1:${current.id}:${mode}`, submitted: selected, settings })
+      : null;
+  const isCorrect = graded?.correct ?? false;
+  const ruleText = graded && !isCorrect ? graded.explanation : "";
 
   return (
     <div className="drill">
@@ -416,7 +408,8 @@ export function PracticeDrill({
         )}
         {!signedIn && (
           <span>
-            <Link href="/login?next=/practice/gender">Sign in</Link> to keep missed questions on your profile.
+            <Link href="/login?next=/practice/gender">Sign in</Link>
+            {signInLine.slice("Sign in".length)}
           </span>
         )}
       </div>
